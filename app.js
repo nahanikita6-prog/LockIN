@@ -1,4 +1,5 @@
 import { StudentMemoryStore } from './memory-store.js';
+import { demoClass } from './demo-class.js';
 
 const app = document.querySelector('#app');
 const profileButton = document.querySelector('#profile-button');
@@ -68,6 +69,7 @@ function render() {
   if (activeView === 'check') return renderCheck();
   if (activeView === 'result') return renderResult();
   if (activeView === 'progress') return renderProgress();
+  if (activeView === 'teacher') return renderTeacher();
   setNav('today');
   renderToday();
 }
@@ -251,6 +253,27 @@ function renderProgress() {
     memoryStore.forget(activeStudentId(), button.dataset.memoryId);
     saveState(); render();
   });
+}
+
+function renderTeacher() {
+  const labels = {
+    'factor-signs': { title: 'Sign errors with mixed factor pairs', questionIds: ['factor-signs'], nextStep: 'Practise checking that the pair has the right sum and product.' },
+    'zero-product': { title: 'Applying the zero product rule', questionIds: ['zero-product'], nextStep: 'Practise setting each bracket to zero, one at a time.' },
+    'negative-sum': { title: 'Keeping signs straight with two negative factors', questionIds: ['negative-sum'], nextStep: 'Practise how two negative factors multiply to a positive constant.' },
+  };
+  const activeIds = new Set(memoryStore.list(activeStudentId()).active.map(memory => memory.questionId));
+  const classSize = demoClass.length + 1;
+  const totals = Object.entries(labels).map(([id, label]) => {
+    const sampleCount = demoClass.filter(student => student.gaps.includes(id)).length;
+    const learnerCount = label.questionIds.some(questionId => activeIds.has(questionId)) ? 1 : 0;
+    return { id, ...label, count: sampleCount + learnerCount };
+  }).sort((a, b) => b.count - a.count);
+  const suggested = totals[0];
+  app.innerHTML = `<section class="intro"><p class="eyebrow">Teacher view · demo class</p><h1>See what the class could practise together.</h1><p>Recurring learning gaps, shared without student names or rankings.</p></section>
+    <section class="card teacher-recommendation"><p class="eyebrow">Suggested next group review</p><h2>${escapeHtml(suggested.title)}</h2><p>${suggested.count} of ${classSize} students in this fictional class show this active gap.</p><p class="muted">${escapeHtml(suggested.nextStep)}</p><span class="tag">Good topic for a group warm-up</span></section>
+    <section class="card teacher-list"><div class="session-head"><div><p class="eyebrow">Class patterns</p><h2>Common misconceptions</h2><p class="muted">Fictional test profiles plus the active learner profile (${classSize} total).</p></div><span class="tag mint">No names shown</span></div>
+      <div class="teacher-rows">${totals.map(item => `<article class="teacher-row"><div class="teacher-row-top"><strong>${escapeHtml(item.title)}</strong><span>${item.count} / ${classSize} students</span></div><div class="progress-track"><div class="progress-fill teacher-bar" style="width:${Math.round(item.count / classSize * 100)}%"></div></div></article>`).join('')}</div>
+      <p class="muted teacher-note">Demo data: 9 fictional test profiles and the current profile’s active learning memories. Counts update as that learner’s misconceptions are captured or resolved.</p></section>`;
 }
 
 navButtons.forEach(button => button.addEventListener('click', () => {

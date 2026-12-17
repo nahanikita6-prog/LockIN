@@ -108,6 +108,15 @@ input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0
 .memory-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .memory-edit { margin-top: 8px; }
 .empty-memory { margin-top: 12px; padding: 19px; color: var(--muted); background: #fff9f0; border-radius: 15px; line-height: 1.55; }
+.teacher-recommendation { margin-bottom: 18px; background: #fff5d8; }
+.teacher-recommendation p { color: var(--muted); line-height: 1.55; }
+.teacher-list { margin-top: 18px; }
+.teacher-rows { display: grid; gap: 17px; margin-top: 24px; }
+.teacher-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.teacher-row-top span { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.teacher-row .progress-track { margin: 10px 0 0; background: #f4efff; }
+.teacher-bar { background: #b9a7f5; }
+.teacher-note { margin: 20px 0 0; font-size: 13px; line-height: 1.5; }
 .hidden { display: none !important; }
 @media (max-width: 760px) {
   .app-shell { width: min(100% - 28px, 620px); }
@@ -119,4 +128,5 @@ input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0
   .session-head .tag { margin: 4px 0 12px; }
   .memory-item { display: block; }
   .memory-actions { margin-top: 12px; }
+  .teacher-row-top { align-items: flex-start; flex-direction: column; gap: 5px; }
 }
