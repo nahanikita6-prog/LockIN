@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff9f0" />
+    <title>LockIN — a calmer way to study</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#today" aria-label="LockIN home">
+          <span class="brand-mark">L</span><span>LockIN</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <button class="nav-link active" data-view="today">Today</button>
+          <button class="nav-link" data-view="progress">Progress</button>
+        </nav>
+        <button id="profile-button" class="profile-button" aria-label="Edit profile">🙂</button>
+      </header>
+      <main id="app" tabindex="-1"></main>
+      <footer>Small steps count. Come back when you’re ready. <span>✦</span></footer>
+    </div>
+  </body>
+</html>
