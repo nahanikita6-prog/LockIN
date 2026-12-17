@@ -32,6 +32,7 @@ let correctCount = 0;
 let questionQueue = lesson.questions.map((_, index) => index);
 let editingProfile = false;
 let editingMemoryId = null;
+let focusInProgress = false;
 
 function readState() {
   try {
@@ -41,6 +42,9 @@ function readState() {
     if (next.profile) {
       next.profile.days ||= next.days;
       next.profile.checks ||= next.checks;
+      Object.values(next.profile.days).forEach(day => {
+        if (day.seconds == null) day.seconds = (day.minutes || 0) * 60;
+      });
     }
     return next;
   } catch { return { profile: null, days: {}, checks: [], memorySpaces: {} }; }
@@ -51,8 +55,11 @@ function activeStudentId() { return state.profile?.id || null; }
 function todayData() {
   const key = todayKey();
   state.profile.days ||= {};
-  state.profile.days[key] ||= { minutes: 0, sessions: 0 };
-  return state.profile.days[key];
+  state.profile.days[key] ||= { seconds: 0, minutes: 0, sessions: 0 };
+  const day = state.profile.days[key];
+  day.seconds ??= (day.minutes || 0) * 60;
+  day.minutes = Math.floor(day.seconds / 60);
+  return day;
 }
 function goalPercent() { return Math.min(100, Math.round((todayData().minutes / state.profile.goal) * 100)); }
 function escapeHtml(value) { return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
@@ -111,7 +118,7 @@ function renderToday() {
       <section class="card goal-card"><div class="goal-top"><div><p class="eyebrow">Today’s goal</p><strong>${data.minutes} <span style="font-size:16px;font-weight:600">/ ${state.profile.goal} min</span></strong></div><span class="tag mint">${goalPercent()}% done</span></div>
         <div class="progress-track" role="progressbar" aria-label="Daily goal progress" aria-valuenow="${data.minutes}" aria-valuemin="0" aria-valuemax="${state.profile.goal}"><div class="progress-fill" style="width:${goalPercent()}%"></div></div><p class="muted" style="margin:0">${data.minutes >= state.profile.goal ? 'You reached your goal today. Nice work.' : `${state.profile.goal - data.minutes} minutes left in your flexible daily goal.`}</p></section>
       <section class="card session-card"><div class="session-head"><div><p class="eyebrow">${escapeHtml(state.profile.subject)} · ${escapeHtml(state.profile.level)}</p><h2>${lesson.title}</h2><p>${lesson.topic}</p></div><span class="tag">15 min focus</span></div>
-        <button class="primary" id="start-focus">Start a focus session <span aria-hidden="true">→</span></button></section>
+        <button class="primary" id="start-focus">${focusInProgress ? 'Resume focus session' : 'Start a focus session'} <span aria-hidden="true">→</span></button></section>
       <section class="card session-card"><div class="session-head"><div><p class="eyebrow">Quick check</p><h3>See what’s sticking</h3><p>Three short questions on today’s topic. Mistakes are useful clues.</p></div><span class="tag mint">3 questions</span></div>
         <button class="secondary" id="start-check">Take a quick check <span aria-hidden="true">→</span></button></section>
       ${activeMemories.map(memory => `<section class="card session-card memory-reminder"><div class="session-head"><div><p class="eyebrow">Gentle review · remembered for you</p><h3>${escapeHtml(memory.topic)}</h3><p>${escapeHtml(memory.prompt)}</p><p class="muted">From your earlier answer: ${escapeHtml(memory.reasoning)}</p></div><span class="tag">Ready to revisit</span></div><button class="secondary review-memory" data-memory-id="${escapeHtml(memory.id)}">Review this topic</button></section>`).join('')}
@@ -119,7 +126,7 @@ function renderToday() {
       <section class="card tip-card"><p class="eyebrow">A gentle reminder</p><h3>Small steps count.</h3><p>You’ve studied ${data.minutes} ${data.minutes === 1 ? 'minute' : 'minutes'} today. Ready for one more small step?</p></section>
       <section class="card side-card"><p class="eyebrow">Your setup</p><h3>${escapeHtml(state.profile.level)} · ${escapeHtml(state.profile.subject)}</h3><p>Daily goal: ${state.profile.goal} minutes</p><button id="edit-profile" class="text-button">Edit my plan</button></section>
     </aside></div>`;
-  document.querySelector('#start-focus').onclick = startFocus;
+  document.querySelector('#start-focus').onclick = focusInProgress ? resumeFocus : startFocus;
   document.querySelector('#start-check').onclick = () => startQuickCheck();
   document.querySelectorAll('.review-memory').forEach(button => button.onclick = () => startQuickCheck(button.dataset.memoryId));
   document.querySelector('#edit-profile').onclick = () => { editingProfile = true; render(); };
@@ -133,16 +140,17 @@ function startQuickCheck(memoryId = null) {
   questionQueue = [...new Set([...prioritized, ...lesson.questions.map((_, index) => lesson.questions[index].id)])].map(id => lesson.questions.findIndex(question => question.id === id));
   questionIndex = 0; correctCount = 0; setNav('check'); render();
 }
-function startFocus() { secondsLeft = 15 * 60; paused = false; setNav('focus'); render(); }
+function startFocus() { secondsLeft = 15 * 60; focusInProgress = true; paused = false; setNav('focus'); render(); }
+function resumeFocus() { paused = false; setNav('focus'); render(); }
 function renderFocus() {
   clearInterval(focusTimer);
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const secs = String(secondsLeft % 60).padStart(2, '0');
   app.innerHTML = `<section class="focus-layout"><div class="focus-top"><button class="text-button" id="back-today">← Today</button><span class="tag">Focus session</span></div>
-    <div class="card timer-card"><p class="eyebrow">${lesson.title}</p><h1 style="font-size:30px">${lesson.topic}</h1><div class="timer" aria-live="polite">${mins}:${secs}</div><p class="timer-caption">${paused ? 'Paused. Take a breath.' : 'One thing at a time.'}</p>
+    <div class="card timer-card"><p class="eyebrow">${lesson.title}</p><h1 style="font-size:30px">${lesson.topic}</h1><div class="timer" role="timer" aria-live="off" aria-label="Time remaining">${mins}:${secs}</div><p class="timer-caption">${paused ? 'Paused. Take a breath.' : 'One thing at a time.'}</p>
     <div class="focus-notes"><h3>A quick refresher</h3><ul>${lesson.notes.map(note => `<li>${note}</li>`).join('')}</ul></div>
     <div class="button-row"><button class="soft-button" id="pause-focus">${paused ? 'Resume timer' : 'Pause'}</button><button class="primary" id="finish-focus">Finish session</button></div></div></section>`;
-  document.querySelector('#back-today').onclick = () => { clearInterval(focusTimer); setNav('today'); render(); };
+  document.querySelector('#back-today').onclick = () => { clearInterval(focusTimer); paused = true; setNav('today'); render(); };
   document.querySelector('#pause-focus').onclick = () => { paused = !paused; render(); };
   document.querySelector('#finish-focus').onclick = finishFocus;
   focusTimer = setInterval(() => {
@@ -154,10 +162,12 @@ function renderFocus() {
 }
 function finishFocus() {
   clearInterval(focusTimer);
-  const elapsed = Math.max(1, Math.round((15 * 60 - secondsLeft) / 60));
-  todayData().minutes += elapsed;
+  const elapsedSeconds = 15 * 60 - secondsLeft;
+  const day = todayData();
+  day.seconds += elapsedSeconds;
+  day.minutes = Math.floor(day.seconds / 60);
   todayData().sessions += 1;
-  saveState(); startQuickCheck();
+  focusInProgress = false; saveState(); startQuickCheck();
 }
 
 function renderCheck() {
