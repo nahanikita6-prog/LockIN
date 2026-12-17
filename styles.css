@@ -101,6 +101,13 @@ input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0
 .progress-item p { color: var(--muted); margin: 5px 0 0; font-size: 13px; }
 .empty-state { text-align: center; padding: 42px 22px; }
 .empty-state .result-icon { font-size: 38px; }
+.memory-reminder { background: #fff3ec; }
+.memory-panel { margin-top: 20px; }
+.memory-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.memory-item p { color: var(--muted); margin: 6px 0; line-height: 1.5; }
+.memory-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.memory-edit { margin-top: 8px; }
+.empty-memory { margin-top: 12px; padding: 19px; color: var(--muted); background: #fff9f0; border-radius: 15px; line-height: 1.55; }
 .hidden { display: none !important; }
 @media (max-width: 760px) {
   .app-shell { width: min(100% - 28px, 620px); }
@@ -110,4 +117,6 @@ input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0
   .card { padding: 20px; border-radius: 19px; }
   .session-head { display: block; }
   .session-head .tag { margin: 4px 0 12px; }
+  .memory-item { display: block; }
+  .memory-actions { margin-top: 12px; }
 }

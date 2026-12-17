@@ -2,6 +2,18 @@
 
 > **Tagline:** *Lock in. Learn from what you missed.*
 
+## Implementation Progress
+
+| Sequence | Status | Notes |
+| --- | --- | --- |
+| Phase 1 — Lock the First Learning Scope | Complete | Class 10 Mathematics; quadratic equations, with sign errors in factoring as the first learning gap. |
+| Phase 2 — Build the Student Study Flow | Complete | Profile, daily plan, focus timer, quick check, and progress screen. Pushed in commit `4198f78`. |
+| Phase 3 — Add the Memory Loop | Complete in prototype | Profile-scoped browser demo memory captures wrong answers and asked-for reasoning, returns active gaps in later checks, and resolves them after two correct reviews. |
+| Phase 4 — Add the Teacher View | Next | Aggregate recurring gaps across the fictional test class. |
+| Phase 5 — End-to-End Polish & Validation | Not started | Validate the complete loop and refine the screens. |
+
+**Geniffy note:** Geniffy is being used to track this project's plan and coding history. The available personal-memory tools do not expose a student-memory API; the prototype therefore uses a clearly labeled browser-local adapter for student learning gaps. A real Geniffy student-service integration remains open pending an API intended for that use.
+
 ## 1. Product Vision & Core Philosophy
 
 **LockIN** is a relaxed, personalized study planner designed to turn everyday study mistakes into lasting understanding. Instead of overwhelming students with rigid schedules, leaderboards, or guilt-inducing streaks, LockIN creates a calm space where students set a manageable daily goal, study in short focused blocks, and take quick checks on what they learned.
