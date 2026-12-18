@@ -73,6 +73,8 @@ h3 { font-size: 17px; margin-bottom: 8px; }
 .scope-note p { margin: 5px 0 0; color: var(--muted); line-height: 1.5; font-size: 13px; }
 .learner-switch { margin-top: 18px; }
 .learner-switch .button-row { justify-content: flex-start; }
+.lesson-question { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 15px; }
+.lesson-question legend { font-weight: 700; padding: 0 5px; }
 label { display: grid; gap: 8px; font-size: 13px; font-weight: 700; }
 input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 13px; padding: 13px 14px; color: var(--plum); background: #fff; outline: none; }
 input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0 0 0 3px #b9a7f533; }
@@ -126,6 +128,7 @@ input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0
 .memory-status { margin: 6px 0 0; font-size: 12px; }
 .memory-status .text-button { padding: 2px 5px; }
 .hidden { display: none !important; }
+[hidden] { display: none !important; }
 @media (max-width: 760px) {
   .app-shell { width: min(100% - 28px, 620px); }
   .topbar { height: 70px; }
@@ -138,10 +141,10 @@ input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0
   .memory-actions { margin-top: 12px; }
   .teacher-row-top { align-items: flex-start; flex-direction: column; gap: 5px; }
 }
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .topbar { height: auto; flex-wrap: wrap; gap: 12px; padding: 14px 0 10px; }
-  .topbar nav { order: 3; width: 100%; justify-content: space-between; }
-  .nav-link { padding: 8px 14px; }
+  .topbar nav { order: 3; width: 100%; justify-content: space-between; gap: 4px; }
+  .nav-link { padding: 8px 9px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
