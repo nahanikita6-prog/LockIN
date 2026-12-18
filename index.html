@@ -4,38 +4,44 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fff9f0" />
-    <title>LockIN — a calmer way to study</title>
+    <title>LockIN — Choose your workspace</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="stylesheet" href="styles.css" />
-    <script type="module" src="app.js"></script>
+    <link rel="stylesheet" href="home.css" />
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#today" aria-label="LockIN home">
-          <span class="brand-mark">L</span><span>LockIN</span>
-        </a>
-        <nav aria-label="Main navigation">
-          <button class="nav-link active" data-view="today">Today</button>
-          <button class="nav-link" data-view="progress">Progress</button>
-          <button class="nav-link" data-view="tests">Tests</button>
-          <a class="nav-link page-link" href="student.html">Classroom</a>
-          <a class="nav-link page-link" href="teacher.html">Teacher</a>
-        </nav>
-        <button id="profile-button" class="profile-button" aria-label="Edit profile">🙂</button>
+        <a class="brand" href="/" aria-label="LockIN home"><span class="brand-mark">L</span><span>LockIN</span></a>
+        <span class="home-header-label">Learning workspace</span>
       </header>
-      <main id="app" tabindex="-1"></main>
-      <footer>Small steps count. Come back when you’re ready. <span>✦</span>
-        <p class="memory-status"><span id="progress-storage-status" role="status">Progress loads after setup.</span>
-          <button class="text-button" id="retry-progress" hidden>Retry progress sync</button>
-          <span id="progress-conflict" hidden>
-            <button class="text-button" id="progress-keep-local">Keep this copy</button>
-            <button class="text-button" id="progress-use-server">Load database copy</button>
-          </span>
-        </p>
-        <p class="memory-status"><span id="memory-status" role="status">Learning memory loads after setup.</span>
-          <button class="text-button" id="retry-memory" hidden>Retry sync</button></p>
-      </footer>
+      <main class="home-main">
+        <section class="home-intro">
+          <p class="eyebrow">Welcome to LockIN</p>
+          <h1>Choose your workspace.</h1>
+          <p class="muted">Create a profile to get started, or return to your workspace.</p>
+        </section>
+        <section class="workspace-grid" aria-label="Profile options">
+          <article class="card workspace-card student-card">
+            <span class="workspace-symbol" aria-hidden="true">S</span>
+            <p class="eyebrow">Student workspace</p>
+            <h2>For students</h2>
+            <p>Plan study sessions, complete assignments and tests, and follow your progress.</p>
+            <a class="primary" href="student.html?setup=1">Create Student Profile</a>
+            <a class="workspace-return" href="student.html">Open student workspace</a>
+          </article>
+          <article class="card workspace-card teacher-card">
+            <span class="workspace-symbol" aria-hidden="true">T</span>
+            <p class="eyebrow">Teacher workspace</p>
+            <h2>For teachers</h2>
+            <p>Create classrooms, publish assignments and tests, and review class results.</p>
+            <a class="primary" href="teacher.html?setup=1">Create Teacher Profile</a>
+            <a class="workspace-return" href="teacher.html">Open teacher workspace</a>
+          </article>
+        </section>
+        <p class="home-note">Demo workspaces use shared fictional profiles. Private account access is not available yet.</p>
+      </main>
+      <footer>Small steps count. Come back when you’re ready. <span>✦</span></footer>
     </div>
   </body>
 </html>

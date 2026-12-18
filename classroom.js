@@ -16,11 +16,17 @@ let view = null;
 let draft = blankDraft();
 let notice = '';
 let busy = false;
+let openSetup = new URLSearchParams(location.search).get('setup') === '1';
+let openClassSetup = false;
 
 function escape(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
 function rememberSelection() { localStorage.setItem(storageKey, JSON.stringify({ classId, studentId, teacherId })); }
+function finishSetup() {
+  openSetup = false;
+  if (location.search) history.replaceState(null, '', location.pathname);
+}
 async function api(path, options = {}) {
   const response = await fetch(apiRoot + path, {
     ...options,
@@ -89,20 +95,20 @@ function controls() {
       ${teachers.map(item => `<option value="${escape(item.id)}" ${item.id === teacherId ? 'selected' : ''}>${escape(item.name)}</option>`).join('')}
     </select></label>
     ${classPicker()}<button class="soft-button" type="button" data-action="refresh">Refresh</button>
-    <details class="profile-create"><summary>Create a teacher profile</summary>
+    <details class="profile-create" ${openSetup ? 'open' : ''}><summary>Create a teacher profile</summary>
       <form id="create-teacher" class="classroom-form"><label>Teacher display name<input name="name" required maxlength="60" placeholder="e.g. Ms. Sen"></label>
         <button class="primary" type="submit">Create teacher profile</button></form></details>
-    <details class="profile-create"><summary>Create a classroom for this teacher</summary>
+    <details class="profile-create" ${openClassSetup ? 'open' : ''}><summary>Create a classroom for this teacher</summary>
       <form id="create-class" class="classroom-form">
         <label>Classroom name<input name="name" required maxlength="80" placeholder="e.g. Class 8 Science"></label>
         <button class="primary" type="submit" ${teacherId ? '' : 'disabled'}>Create classroom</button>
       </form></details>
-    <a class="text-button" href="/?view=insights">Study insights on this browser</a></section>`;
+    </section>`;
   return `<section class="card classroom-controls">${classPicker()}
     <label>Student profile<select id="student-select" ${students.length ? '' : 'disabled'}>
       ${students.length ? students.map(item => `<option value="${escape(item.id)}" ${item.id === studentId ? 'selected' : ''}>${escape(item.name)}</option>`).join('') : '<option>No students yet</option>'}
     </select></label><button class="soft-button" type="button" data-action="refresh">Refresh</button>
-    <details class="profile-create"><summary>Create a student profile</summary>
+    <details class="profile-create" ${openSetup ? 'open' : ''}><summary>Create a student profile</summary>
       <form id="create-student" class="classroom-form"><label>Student display name<input name="name" required maxlength="60" placeholder="Fictional name"></label>
         <button class="primary" type="submit">Add student to classroom</button></form></details></section>`;
 }
@@ -221,7 +227,7 @@ function studentContent() {
   return `${metrics([['Work completed', `${completed} / ${view.activities.length}`], ['Shared study time', `${view.student.minutes} min`], ['Shared study checks', view.student.checks]])}
     <section class="card classroom-section"><p class="eyebrow">Study progress</p><h2>Share a study summary</h2>
       <p class="muted">${totals ? `This browser has ${totals.minutes} study minutes and ${totals.checks} checks. Sharing updates the selected demo profile with these totals.` : 'Set up a study profile on the Study page to share its totals.'} No study notes or names are included.</p>
-      ${totals ? '<button class="soft-button" type="button" data-action="share-study">Share this browser’s totals</button>' : '<a class="soft-button" href="/">Open Study</a>'}</section>
+      ${totals ? '<button class="soft-button" type="button" data-action="share-study">Share this browser’s totals</button>' : '<a class="soft-button" href="study.html">Open Study</a>'}</section>
     <section class="classroom-section"><p class="eyebrow">Assigned work</p><h2>Assignments and tests</h2>
       <div class="activity-grid">${view.activities.length ? view.activities.map(studentActivity).join('') : '<p class="muted">Your teacher has not published any work yet.</p>'}</div></section>`;
 }
@@ -272,15 +278,15 @@ root.addEventListener('submit', event => {
   run(async () => {
     if (form.id === 'create-teacher') {
       const item = await post('/teachers', { name: data.get('name') });
-      teacherId = item.id; classId = ''; draft = blankDraft();
+      teacherId = item.id; classId = ''; draft = blankDraft(); finishSetup(); openClassSetup = true;
       await loadClasses(); await loadView(); flash('Teacher profile created. Add a classroom to publish work.');
     } else if (form.id === 'create-class') {
       const item = await post('/classes', { name: data.get('name'), teacher_id: teacherId });
-      classId = item.id; studentId = ''; draft = blankDraft();
+      classId = item.id; studentId = ''; draft = blankDraft(); openClassSetup = false;
       await loadClasses(); await loadView(); flash('Teacher profile and classroom created.');
     } else if (form.id === 'create-student') {
       const item = await post(classPath() + '/students', { name: data.get('name') });
-      studentId = item.id; await loadView(); flash('Student profile created.');
+      studentId = item.id; finishSetup(); await loadView(); flash('Student profile created.');
     } else if (form.id === 'create-activity') {
       captureDraft();
       await post(classPath() + '/activities', { ...draft, due: draft.due || null,

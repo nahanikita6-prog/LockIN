@@ -509,11 +509,6 @@ navButtons.forEach(button => button.addEventListener('click', () => {
   editingProfile = false; creatingProfile = false; editingLesson = false;
   setNav(button.dataset.view); render();
 }));
-document.querySelector('.brand').addEventListener('click', event => {
-  event.preventDefault();
-  if (!state.profile || profileLoading) return;
-  editingProfile = false; creatingProfile = false; editingLesson = false; setNav('today'); render();
-});
 profileButton.addEventListener('click', () => {
   if (!state.profile || profileLoading) return;
   if (activeView === 'focus') setNav('today');

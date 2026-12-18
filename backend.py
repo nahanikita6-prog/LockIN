@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = {
     "app.js", "curriculum.js", "subjects.js", "demo-class.js", "memory-store.js",
     "memory-sync.js", "progress-sync.js", "styles.css", "favicon.svg",
-    "student.html", "teacher.html", "classroom.js", "classroom.css",
+    "study.html", "student.html", "teacher.html", "classroom.js", "classroom.css", "home.css",
 }
 
 

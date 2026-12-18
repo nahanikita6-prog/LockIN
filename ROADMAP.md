@@ -14,6 +14,7 @@
 | Class and subject expansion | Implemented | Classes 5–12 have a catalog of starter topics, editable profile settings, custom subjects and lessons, and suggested practice tests. School syllabuses vary by board. |
 | Study progress backend | Implemented locally | FastAPI and SQLAlchemy persist profiles and progress in SQLite or configured PostgreSQL. Browser sync supports retries and version conflicts. Email account lookup remains unconnected. |
 | Classroom workspaces | Implemented in prototype | Separate teacher and student pages support fictional profiles, classrooms, published assignments and tests, submissions, grading, and shared study summaries. Real account access remains open. |
+| Role selection homepage | Implemented in prototype | The homepage offers separate student and teacher profile setup and workspace navigation. Private account access remains open. |
 
 **Geniffy note:** Geniffy tracks this project's plan and coding history. The website can sync learning gaps to separate Geniffy spaces through its local server when `GENIFFY_API_KEY` is configured. Live service verification remains open until a key is available.
 

@@ -34,7 +34,7 @@ Each learner gets a separate Geniffy space. LockIN keeps a browser copy for the 
 - Tests suggests a topic check, focused review of missed questions, and a recall retake after a completed check.
 - Missed answers and reasoning return in later checks and clear from active review after two correct reviews. A later mistake returns the topic to review.
 - Add and switch learner profiles on this browser. Teacher View combines their active gaps with nine fictional test profiles and shows counts without names or rankings.
-- Open **Classroom** for the student workspace or **Teacher** for the teacher workspace. Teachers create demo profiles and classrooms, publish assignments and multiple-choice tests, and review or grade submissions. Students create a demo profile, submit work, and see results and feedback.
+- The homepage offers **Create Student Profile** and **Create Teacher Profile**, with links to return to each workspace. Students use the study and classroom pages. Teachers create classrooms, publish work, and review or grade submissions.
 - The classroom uses shared database records for fictional examples. Students can explicitly share only their current browser’s study minutes and check count with the selected demo profile. Use fictional names and sample work only. Real account access and private classrooms are still unfinished.
 - Focus sessions can pause and resume. Switching learners saves time from an open session.
 - Geniffy has also been used to record this project's plan and coding checkpoints.
@@ -45,6 +45,6 @@ See [ROADMAP.md](ROADMAP.md) for sequence status and next steps.
 
 ## Classroom workflow
 
-Open `http://127.0.0.1:8000/teacher.html` to create a teacher profile and classroom. Open `http://127.0.0.1:8000/student.html` to select the classroom and create a student profile. Publish work in the teacher workspace, submit it in the student workspace, and refresh the teacher workspace to review the result.
+Open `http://127.0.0.1:8000/` and choose a profile type. Teachers can create a classroom after creating a demo profile. Students select a classroom and create a demo profile. Publish work in the teacher workspace, submit it in the student workspace, and refresh the teacher workspace to review the result. Separate navigation does not provide private account access.
 
 Run the classroom workflow tests with `python -m unittest discover -s tests -v` from the project environment. The tests use a temporary SQLite database.

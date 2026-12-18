@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff9f0" />
+    <title>LockIN — a calmer way to study</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="LockIN home">
+          <span class="brand-mark">L</span><span>LockIN</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <button class="nav-link active" data-view="today">Today</button>
+          <button class="nav-link" data-view="progress">Progress</button>
+          <button class="nav-link" data-view="tests">Tests</button>
+          <a class="nav-link page-link" href="student.html">Classroom</a>
+          <a class="nav-link page-link" href="/">Home</a>
+        </nav>
+        <button id="profile-button" class="profile-button" aria-label="Edit profile">🙂</button>
+      </header>
+      <main id="app" tabindex="-1"></main>
+      <footer>Small steps count. Come back when you’re ready. <span>✦</span>
+        <p class="memory-status"><span id="progress-storage-status" role="status">Progress loads after setup.</span>
+          <button class="text-button" id="retry-progress" hidden>Retry progress sync</button>
+          <span id="progress-conflict" hidden>
+            <button class="text-button" id="progress-keep-local">Keep this copy</button>
+            <button class="text-button" id="progress-use-server">Load database copy</button>
+          </span>
+        </p>
+        <p class="memory-status"><span id="memory-status" role="status">Learning memory loads after setup.</span>
+          <button class="text-button" id="retry-memory" hidden>Retry sync</button></p>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -102,10 +102,16 @@ class ClassroomWorkflow(unittest.TestCase):
         self.assertIn("Good explanation.", [sub["feedback"] for sub in refreshed["submissions"]])
 
     def test_workspace_pages(self):
-        for page in ("/student.html", "/teacher.html", "/classroom.js", "/classroom.css"):
+        for page in ("/", "/study.html", "/student.html", "/teacher.html", "/classroom.js", "/classroom.css", "/home.css"):
             status, content = asyncio.run(request(self.app, "GET", page))
             self.assertEqual(status, 200)
             self.assertTrue(content)
+
+    def test_homepage_profile_choices(self):
+        status, content = asyncio.run(request(self.app, "GET", "/"))
+        self.assertEqual(status, 200)
+        self.assertIn(b'href="student.html?setup=1"', content)
+        self.assertIn(b'href="teacher.html?setup=1"', content)
 
 
 if __name__ == "__main__":
