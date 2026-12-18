@@ -4,8 +4,22 @@ LockIN is a calm study planner that turns missed questions into future review.
 
 ## Run locally
 
-From this folder, run `python server.py`, then open `http://127.0.0.1:8000`.
-Use `python server.py --port 8001` to choose another port. No extra packages are required.
+From this folder, install the backend dependencies and start the website.
+
+```text
+python -m pip install -r requirements.txt
+python server.py
+```
+
+Open `http://127.0.0.1:8000`. Use `python server.py --port 8001` to choose another port.
+
+## Study progress database
+
+FastAPI saves learner profiles, study time, focus drafts, test results, custom lessons and learning gaps through SQLAlchemy. The default database is the local `lockin.db` file. Set `DATABASE_URL` in the server environment to use a PostgreSQL database such as Neon.
+
+The browser keeps a copy and retries pending changes. If two copies change, the website asks which version to keep. Existing browser profiles are copied to the database when opened.
+
+Records currently use the browser's learner ID. Email verification and account lookup are not connected, so another device cannot yet find a profile by email.
 
 ## Geniffy
 

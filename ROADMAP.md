@@ -12,6 +12,7 @@
 | Phase 4 — Add the Teacher View | Complete in prototype | Aggregate active gaps across nine fictional test profiles and browser learner profiles; suggest a group review without names or rankings. |
 | Phase 5 — End-to-End Polish & Validation | Complete in prototype | Browser walkthrough verified setup, focus pause and resume, check-in, reasoning capture, targeted review, repeated mastery, and teacher counts. Polished scope labels, navigation, and returning gaps. |
 | Class and subject expansion | Implemented | Classes 5–12 have a catalog of starter topics, editable profile settings, custom subjects and lessons, and suggested practice tests. School syllabuses vary by board. |
+| Study progress backend | Implemented locally | FastAPI and SQLAlchemy persist profiles and progress in SQLite or configured PostgreSQL. Browser sync supports retries and version conflicts. Email account lookup remains unconnected. |
 
 **Geniffy note:** Geniffy tracks this project's plan and coding history. The website can sync learning gaps to separate Geniffy spaces through its local server when `GENIFFY_API_KEY` is configured. Live service verification remains open until a key is available.
 

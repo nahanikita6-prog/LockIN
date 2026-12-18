@@ -25,6 +25,13 @@
       </header>
       <main id="app" tabindex="-1"></main>
       <footer>Small steps count. Come back when you’re ready. <span>✦</span>
+        <p class="memory-status"><span id="progress-storage-status" role="status">Progress loads after setup.</span>
+          <button class="text-button" id="retry-progress" hidden>Retry progress sync</button>
+          <span id="progress-conflict" hidden>
+            <button class="text-button" id="progress-keep-local">Keep this copy</button>
+            <button class="text-button" id="progress-use-server">Load database copy</button>
+          </span>
+        </p>
         <p class="memory-status"><span id="memory-status" role="status">Learning memory loads after setup.</span>
           <button class="text-button" id="retry-memory" hidden>Retry sync</button></p>
       </footer>

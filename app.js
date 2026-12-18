@@ -1,5 +1,6 @@
 import { StudentMemoryStore } from './memory-store.js';
 import { GeniffyMemorySync } from './memory-sync.js';
+import { ProgressSync } from './progress-sync.js';
 import { demoClass } from './demo-class.js';
 import { CLASS_LEVELS, subjectsFor, lessonFor } from './curriculum.js';
 
@@ -12,6 +13,7 @@ const STORE_KEY = 'lockin.v1';
 let state = readState();
 let lesson = lessonFor(state.profile);
 const memoryStore = new StudentMemoryStore(state);
+const progressSync = new ProgressSync(state, persistLocal, updateProgressStatus);
 const memorySync = new GeniffyMemorySync(memoryStore, saveState, updateMemoryStatus);
 let activeView = 'today';
 let focusTimer = null;
@@ -43,7 +45,19 @@ function readState() {
     return next;
   } catch { return { profile: null, otherProfiles: [], days: {}, checks: [], memorySpaces: {} }; }
 }
-function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function persistLocal() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function saveState() { persistLocal(); progressSync.capture(); }
+function updateProgressStatus(mode) {
+  const messages = {
+    loading: 'Loading saved progress…',
+    saved: 'Progress saved to the database.',
+    pending: 'Progress is saved in this browser and waiting to sync.',
+    conflict: 'Progress has changed elsewhere. Choose which copy to keep.',
+  };
+  document.querySelector('#progress-storage-status').textContent = messages[mode];
+  document.querySelector('#retry-progress').hidden = mode !== 'pending';
+  document.querySelector('#progress-conflict').hidden = mode !== 'conflict';
+}
 function updateMemoryStatus(mode) {
   const messages = {
     loading: 'Loading learning memory…',
@@ -57,7 +71,12 @@ function updateMemoryStatus(mode) {
 async function openProfileMemory() {
   profileLoading = true;
   app.innerHTML = '<p class="muted">Loading your learning memory…</p>';
+  await progressSync.load(activeStudentId());
+  await progressSync.migrateProfiles();
   await memorySync.load(activeStudentId());
+  focusInProgress = Boolean(state.profile?.focusDraft);
+  secondsLeft = focusInProgress ? Math.max(1, Math.min(900, state.profile.focusDraft.secondsLeft || 900)) : 900;
+  paused = focusInProgress;
   profileLoading = false;
   render();
 }
@@ -78,6 +97,7 @@ function setNav(view) {
   if (activeView === 'focus' && view !== 'focus') {
     clearInterval(focusTimer);
     paused = true;
+    saveFocusDraft();
   }
   activeView = view;
   navButtons.forEach(button => {
@@ -314,7 +334,16 @@ function startQuickCheck(memoryId = null, reviewOnly = false, retake = false) {
   if (!questionQueue.length) return;
   questionIndex = 0; correctCount = 0; setNav('check'); render();
 }
-function startFocus() { if (focusInProgress) return resumeFocus(); secondsLeft = 15 * 60; focusInProgress = true; paused = false; setNav('focus'); render(); }
+function saveFocusDraft() {
+  if (!focusInProgress) return;
+  state.profile.focusDraft = { secondsLeft };
+  saveState();
+}
+function startFocus() {
+  if (focusInProgress) return resumeFocus();
+  secondsLeft = 15 * 60; focusInProgress = true; paused = false;
+  setNav('focus'); saveFocusDraft(); render();
+}
 function resumeFocus() { paused = false; setNav('focus'); render(); }
 function renderFocus() {
   clearInterval(focusTimer);
@@ -325,11 +354,12 @@ function renderFocus() {
     <div class="focus-notes"><h3>A quick refresher</h3><ul>${lesson.notes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul></div>
     <div class="button-row"><button class="soft-button" id="pause-focus">${paused ? 'Resume timer' : 'Pause'}</button><button class="primary" id="finish-focus">Finish session</button></div></div></section>`;
   document.querySelector('#back-today').onclick = () => { clearInterval(focusTimer); paused = true; setNav('today'); render(); };
-  document.querySelector('#pause-focus').onclick = () => { paused = !paused; render(); };
+  document.querySelector('#pause-focus').onclick = () => { paused = !paused; saveFocusDraft(); render(); };
   document.querySelector('#finish-focus').onclick = finishFocus;
   focusTimer = setInterval(() => {
     if (paused) return;
     secondsLeft = Math.max(0, secondsLeft - 1);
+    if (secondsLeft && secondsLeft % 30 === 0) saveFocusDraft();
     if (secondsLeft === 0) { clearInterval(focusTimer); finishFocus(); }
     else { const timer = document.querySelector('.timer'); if (timer) timer.textContent = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`; }
   }, 1000);
@@ -342,6 +372,7 @@ function saveOpenFocus(completed = false) {
   day.seconds += elapsedSeconds;
   day.minutes = Math.floor(day.seconds / 60);
   if (elapsedSeconds || completed) day.sessions += 1;
+  delete state.profile.focusDraft;
   focusInProgress = false; secondsLeft = 15 * 60; paused = false;
 }
 function finishFocus() {
@@ -494,6 +525,20 @@ document.querySelector('#retry-memory').addEventListener('click', async () => {
   await memorySync.load(activeStudentId());
   profileLoading = false;
   if (!editingProfile && !editingLesson && ['today', 'progress', 'tests', 'teacher'].includes(activeView)) render();
+});
+document.querySelector('#retry-progress').addEventListener('click', () => progressSync.retry());
+for (const [selector, keepLocal] of [['#progress-keep-local', true], ['#progress-use-server', false]]) {
+  document.querySelector(selector).addEventListener('click', async () => {
+    const message = keepLocal ? 'Replace the database copy with this browser’s progress?'
+      : 'Replace this browser’s progress with the database copy?';
+    if (!window.confirm(message)) return;
+    const resolved = await progressSync.resolve(activeStudentId(), keepLocal);
+    if (resolved && !editingProfile && !editingLesson) render();
+  });
+}
+window.addEventListener('online', () => progressSync.retry());
+window.addEventListener('pagehide', () => {
+  if (focusInProgress) saveFocusDraft();
 });
 if (state.profile) openProfileMemory();
 else render();
