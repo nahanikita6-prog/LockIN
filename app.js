@@ -7,6 +7,8 @@ const navButtons = [...document.querySelectorAll('.nav-link')];
 const STORE_KEY = 'lockin.v1';
 
 const lesson = {
+  level: 'Class 10',
+  subject: 'Mathematics',
   title: 'Quadratic Equations',
   topic: 'Factoring with care: signs and zero products',
   notes: [
@@ -64,9 +66,15 @@ function todayData() {
 function goalPercent() { return Math.min(100, Math.round((todayData().minutes / state.profile.goal) * 100)); }
 function escapeHtml(value) { return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
 function setNav(view) {
+  if (activeView === 'focus' && view !== 'focus') {
+    clearInterval(focusTimer);
+    paused = true;
+  }
   activeView = view;
   navButtons.forEach(button => {
     button.classList.toggle('active', button.dataset.view === view);
+    if (button.dataset.view === view) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
     button.disabled = view === 'focus';
   });
 }
@@ -90,8 +98,7 @@ function renderSetup() {
     <p class="muted">A few quick details help shape your daily plan. You can change these any time.</p>
     <form id="setup-form" class="card setup-form">
       <label>Your name<input name="name" autocomplete="given-name" placeholder="e.g. Aarav" required maxlength="40" value="${isEditing ? escapeHtml(previous.name) : ''}" /></label>
-      <label>Class or exam level<select name="level">${['Class 10', 'Class 9', 'Class 11', 'Class 12', 'Other'].map(level => `<option ${isEditing && previous.level === level ? 'selected' : ''}>${level}</option>`).join('')}</select></label>
-      <label>Subject<select name="subject">${['Mathematics', 'Science', 'English'].map(subject => `<option ${isEditing && previous.subject === subject ? 'selected' : ''}>${subject}</option>`).join('')}</select></label>
+      <div class="scope-note"><strong>${lesson.level} · ${lesson.subject}</strong><p>This first version covers quadratic equations for this class.</p></div>
       <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:700;margin-bottom:9px">Daily study goal</legend>
         <div class="choice-row">${[15, 30, 45].map((n, i) => `<label class="choice"><input type="radio" name="goal" value="${n}" ${isEditing ? (previous.goal === n ? 'checked' : '') : (i === 1 ? 'checked' : '')}><span>${n} min</span></label>`).join('')}</div>
       </fieldset>
@@ -103,7 +110,7 @@ function renderSetup() {
   document.querySelector('#setup-form').addEventListener('submit', event => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    state.profile = { ...(isEditing ? previous : {}), id: isEditing ? previous.id : `student-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: form.get('name').trim(), level: form.get('level'), subject: form.get('subject'), goal: Number(form.get('goal')), days: previous?.days || {}, checks: previous?.checks || [] };
+    state.profile = { ...(isEditing ? previous : {}), id: isEditing ? previous.id : `student-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: form.get('name').trim(), level: lesson.level, subject: lesson.subject, goal: Number(form.get('goal')), days: previous?.days || {}, checks: previous?.checks || [] };
     editingProfile = false; saveState(); render();
   });
 }
@@ -117,14 +124,14 @@ function renderToday() {
     <div class="home-grid"><div>
       <section class="card goal-card"><div class="goal-top"><div><p class="eyebrow">Today’s goal</p><strong>${data.minutes} <span style="font-size:16px;font-weight:600">/ ${state.profile.goal} min</span></strong></div><span class="tag mint">${goalPercent()}% done</span></div>
         <div class="progress-track" role="progressbar" aria-label="Daily goal progress" aria-valuenow="${data.minutes}" aria-valuemin="0" aria-valuemax="${state.profile.goal}"><div class="progress-fill" style="width:${goalPercent()}%"></div></div><p class="muted" style="margin:0">${data.minutes >= state.profile.goal ? 'You reached your goal today. Nice work.' : `${state.profile.goal - data.minutes} minutes left in your flexible daily goal.`}</p></section>
-      <section class="card session-card"><div class="session-head"><div><p class="eyebrow">${escapeHtml(state.profile.subject)} · ${escapeHtml(state.profile.level)}</p><h2>${lesson.title}</h2><p>${lesson.topic}</p></div><span class="tag">15 min focus</span></div>
+      <section class="card session-card"><div class="session-head"><div><p class="eyebrow">${lesson.subject} · ${lesson.level}</p><h2>${lesson.title}</h2><p>${lesson.topic}</p></div><span class="tag">15 min focus</span></div>
         <button class="primary" id="start-focus">${focusInProgress ? 'Resume focus session' : 'Start a focus session'} <span aria-hidden="true">→</span></button></section>
       <section class="card session-card"><div class="session-head"><div><p class="eyebrow">Quick check</p><h3>See what’s sticking</h3><p>Three short questions on today’s topic. Mistakes are useful clues.</p></div><span class="tag mint">3 questions</span></div>
         <button class="secondary" id="start-check">Take a quick check <span aria-hidden="true">→</span></button></section>
       ${activeMemories.map(memory => `<section class="card session-card memory-reminder"><div class="session-head"><div><p class="eyebrow">Gentle review · remembered for you</p><h3>${escapeHtml(memory.topic)}</h3><p>${escapeHtml(memory.prompt)}</p><p class="muted">From your earlier answer: ${escapeHtml(memory.reasoning)}</p></div><span class="tag">Ready to revisit</span></div><button class="secondary review-memory" data-memory-id="${escapeHtml(memory.id)}">Review this topic</button></section>`).join('')}
     </div><aside class="side-stack">
       <section class="card tip-card"><p class="eyebrow">A gentle reminder</p><h3>Small steps count.</h3><p>You’ve studied ${data.minutes} ${data.minutes === 1 ? 'minute' : 'minutes'} today. Ready for one more small step?</p></section>
-      <section class="card side-card"><p class="eyebrow">Your setup</p><h3>${escapeHtml(state.profile.level)} · ${escapeHtml(state.profile.subject)}</h3><p>Daily goal: ${state.profile.goal} minutes</p><button id="edit-profile" class="text-button">Edit my plan</button></section>
+      <section class="card side-card"><p class="eyebrow">Your setup</p><h3>${lesson.level} · ${lesson.subject}</h3><p>Daily goal: ${state.profile.goal} minutes</p><button id="edit-profile" class="text-button">Edit my plan</button></section>
     </aside></div>`;
   document.querySelector('#start-focus').onclick = focusInProgress ? resumeFocus : startFocus;
   document.querySelector('#start-check').onclick = () => startQuickCheck();
@@ -140,7 +147,7 @@ function startQuickCheck(memoryId = null) {
   questionQueue = [...new Set([...prioritized, ...lesson.questions.map((_, index) => lesson.questions[index].id)])].map(id => lesson.questions.findIndex(question => question.id === id));
   questionIndex = 0; correctCount = 0; setNav('check'); render();
 }
-function startFocus() { secondsLeft = 15 * 60; focusInProgress = true; paused = false; setNav('focus'); render(); }
+function startFocus() { if (focusInProgress) return resumeFocus(); secondsLeft = 15 * 60; focusInProgress = true; paused = false; setNav('focus'); render(); }
 function resumeFocus() { paused = false; setNav('focus'); render(); }
 function renderFocus() {
   clearInterval(focusTimer);
@@ -207,7 +214,7 @@ function renderCheck() {
       const submit = form.querySelector('.question-submit');
       submit.type = 'button';
       submit.disabled = true;
-      feedback.innerHTML = `<div class="feedback try"><strong>What made that answer feel right?</strong><p style="margin:6px 0 12px">A short note helps us remember the gap. If you’re unsure, you can say so.</p><textarea id="follow-up-reason" rows="2" placeholder="I chose it because…"></textarea><div class="button-row" style="justify-content:flex-start;margin-top:10px"><button class="soft-button" type="button" id="not-sure">I’m not sure yet</button><button class="secondary" type="button" id="save-follow-up">Continue</button></div></div>`;
+      feedback.innerHTML = `<div class="feedback try"><strong>What made that answer feel right?</strong><p style="margin:6px 0 12px">A short note helps us remember the gap. If you’re unsure, you can say so.</p><label for="follow-up-reason">Your reasoning</label><textarea id="follow-up-reason" rows="2" placeholder="I chose it because…"></textarea><div class="button-row" style="justify-content:flex-start;margin-top:10px"><button class="soft-button" type="button" id="not-sure">I’m not sure yet</button><button class="secondary" type="button" id="save-follow-up">Continue</button></div></div>`;
       document.querySelector('#not-sure').onclick = () => saveResponse('I’m not sure yet.');
       document.querySelector('#save-follow-up').onclick = () => {
         const followup = document.querySelector('#follow-up-reason').value.trim();
@@ -290,5 +297,14 @@ navButtons.forEach(button => button.addEventListener('click', () => {
   if (!state.profile) return;
   setNav(button.dataset.view); render();
 }));
-profileButton.addEventListener('click', () => { if (!state.profile) return; editingProfile = true; render(); });
+document.querySelector('.brand').addEventListener('click', event => {
+  event.preventDefault();
+  if (!state.profile) return;
+  editingProfile = false; setNav('today'); render();
+});
+profileButton.addEventListener('click', () => {
+  if (!state.profile) return;
+  if (activeView === 'focus') setNav('today');
+  editingProfile = true; render();
+});
 render();

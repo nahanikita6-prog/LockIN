@@ -25,6 +25,14 @@ export class StudentMemoryStore {
     const space = this.spaceFor(studentId);
     let memory = space.active.find(item => item.questionId === question.id);
     if (!memory) {
+      memory = space.mastered.find(item => item.questionId === question.id);
+      if (memory) {
+        space.mastered = space.mastered.filter(item => item.questionId !== question.id);
+        delete memory.masteredAt;
+        space.active.push(memory);
+      }
+    }
+    if (!memory) {
       memory = {
         id: `${studentId}:${question.id}`,
         questionId: question.id,

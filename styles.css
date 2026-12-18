@@ -69,6 +69,8 @@ h3 { font-size: 17px; margin-bottom: 8px; }
 .side-card { background: #fff; }
 .setup-wrap { max-width: 620px; margin: 32px auto; }
 .setup-form { display: grid; gap: 18px; }
+.scope-note { padding: 15px 17px; border-radius: 14px; background: #f5f1ff; }
+.scope-note p { margin: 5px 0 0; color: var(--muted); line-height: 1.5; font-size: 13px; }
 label { display: grid; gap: 8px; font-size: 13px; font-weight: 700; }
 input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 13px; padding: 13px 14px; color: var(--plum); background: #fff; outline: none; }
 input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0 0 0 3px #b9a7f533; }
@@ -77,6 +79,7 @@ input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
 .choice span { display: grid; place-items: center; min-height: 48px; border: 1px solid var(--line); border-radius: 13px; background: #fff; cursor: pointer; }
 .choice input:checked + span { border-color: #9e89e8; background: #f0ecff; }
+.choice input:focus-visible + span { outline: 3px solid #806bd0; outline-offset: 3px; }
 .focus-layout { max-width: 780px; margin: auto; }
 .focus-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
 .timer-card { text-align: center; padding: clamp(28px, 7vw, 60px); }
@@ -130,6 +133,11 @@ input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0
   .memory-item { display: block; }
   .memory-actions { margin-top: 12px; }
   .teacher-row-top { align-items: flex-start; flex-direction: column; gap: 5px; }
+}
+@media (max-width: 480px) {
+  .topbar { height: auto; flex-wrap: wrap; gap: 12px; padding: 14px 0 10px; }
+  .topbar nav { order: 3; width: 100%; justify-content: space-between; }
+  .nav-link { padding: 8px 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }

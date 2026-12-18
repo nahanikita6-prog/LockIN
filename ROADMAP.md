@@ -10,9 +10,9 @@
 | Phase 2 — Build the Student Study Flow | Complete | Profile, daily plan, focus timer, quick check, and progress screen. Pushed in commit `4198f78`. |
 | Phase 3 — Add the Memory Loop | Complete in prototype | Profile-scoped browser demo memory captures wrong answers and asked-for reasoning, returns active gaps in later checks, and resolves them after two correct reviews. |
 | Phase 4 — Add the Teacher View | Complete in prototype | Aggregate active gaps across nine fictional test profiles and the active learner; suggest a group review without names or rankings. |
-| Phase 5 — End-to-End Polish & Validation | Polish complete; interactive validation pending | Focus timer resume, more accurate time tracking, keyboard focus, and reduced-motion support are in place. The full flow still needs a browser run-through. |
+| Phase 5 — End-to-End Polish & Validation | Complete in prototype | Browser walkthrough verified setup, focus pause and resume, check-in, reasoning capture, targeted review, repeated mastery, and teacher counts. Polished scope labels, navigation, and returning gaps. |
 
-**Geniffy note:** Geniffy is being used to track this project's plan and coding history. The available personal-memory tools do not expose a student-memory API; the prototype therefore uses a clearly labeled browser-local adapter for student learning gaps. A real Geniffy student-service integration remains open pending an API intended for that use.
+**Geniffy note:** Geniffy tracks this project's plan and coding history. The prototype currently uses a browser-local adapter for learning gaps. Geniffy's public API documents per-user spaces; connecting the website to those spaces is the remaining integration work.
 
 ## 1. Product Vision & Core Philosophy
 
