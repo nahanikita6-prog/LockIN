@@ -10,18 +10,21 @@
     <link rel="stylesheet" href="classroom.css" />
     <script type="module" src="classroom.js"></script>
   </head>
-  <body data-role="student">
+  <body>
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="/"><span class="brand-mark">L</span><span>LockIN</span></a>
-        <nav aria-label="Workspace navigation">
+        <nav aria-label="Student classroom navigation">
           <a class="nav-link page-link" href="study.html">Study</a>
           <a class="nav-link page-link active" href="student.html" aria-current="page">Classroom</a>
           <a class="nav-link page-link" href="/">Home</a>
         </nav>
+        <div class="topbar-actions">
+          <button class="text-button" type="button" id="student-signout-btn" hidden>Sign out</button>
+        </div>
       </header>
       <main id="classroom-app" tabindex="-1"><p class="muted">Loading classroom…</p></main>
-      <footer>LockIN classroom · Shared demo workspace</footer>
+      <footer>LockIN · Student classroom</footer>
     </div>
   </body>
 </html>

@@ -8,19 +8,23 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="classroom.css" />
-    <script type="module" src="classroom.js"></script>
+    <script type="module" src="teacher.js"></script>
   </head>
-  <body data-role="teacher">
+  <body>
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="/"><span class="brand-mark">L</span><span>LockIN</span></a>
-        <nav aria-label="Workspace navigation">
-          <a class="nav-link page-link active" href="teacher.html" aria-current="page">Teacher</a>
+        <nav aria-label="Teacher navigation">
+          <button class="nav-link active" type="button" data-tab="classrooms">Classrooms</button>
+          <button class="nav-link" type="button" data-tab="insights">Insights</button>
           <a class="nav-link page-link" href="/">Home</a>
         </nav>
+        <div class="topbar-actions">
+          <button id="teacher-profile-button" class="profile-button" type="button" aria-label="Teacher profile and sign out" hidden>👩‍🏫</button>
+        </div>
       </header>
-      <main id="classroom-app" tabindex="-1"><p class="muted">Loading workspace…</p></main>
-      <footer>LockIN classroom · Shared demo workspace</footer>
+      <main id="teacher-app" tabindex="-1"><p class="muted">Loading teacher workspace…</p></main>
+      <footer>LockIN · Teacher workspace</footer>
     </div>
   </body>
 </html>

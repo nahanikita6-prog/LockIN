@@ -1,19 +1,33 @@
-.demo-notice {
-  padding: 13px 17px;
-  border-radius: 14px;
-  background: #fff3d2;
-  color: #655323;
-  line-height: 1.5;
-  font-size: 14px;
-}
 .classroom-notice { min-height: 1.4em; margin: 9px 0; color: #6753a0; font-weight: 700; }
+.classroom-notice.error { color: #9c3d2d; }
 .classroom-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; }
 .classroom-controls > label { flex: 1 1 220px; }
+.join-code-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #f5f1ff;
+  margin-bottom: 18px;
+}
+.join-code-value {
+  font: 800 20px Manrope, sans-serif;
+  letter-spacing: 2px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
 .profile-create { flex: 1 0 100%; border-top: 1px solid var(--line); padding-top: 12px; }
 summary { cursor: pointer; }
 .profile-create summary { color: #6753a0; font-weight: 700; }
-.classroom-form { display: grid; gap: 15px; margin-top: 18px; }
+.classroom-form { display: grid; gap: 15px; margin-top: 14px; }
 .classroom-form > button { justify-self: start; }
+.inline-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.inline-form label { flex: 1 1 220px; }
 .form-columns, .classroom-metrics, .activity-grid { display: grid; gap: 15px; }
 .form-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .classroom-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; }
@@ -40,6 +54,7 @@ summary { cursor: pointer; }
 .student-activity h2 { margin-top: 10px; }
 .student-activity > .muted { font-size: 13px; }
 .student-activity .feedback p { margin: 8px 0 0; }
+.lesson-notes-list { margin: 12px 0 0; padding-left: 20px; color: var(--plum); line-height: 1.6; }
 @media (max-width: 700px) {
   .activity-grid, .form-columns, .classroom-metrics { grid-template-columns: 1fr; }
   .activity-detail summary .muted { margin-left: 0; }

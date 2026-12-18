@@ -1,50 +1,55 @@
 # LockIN
 
-LockIN is a calm study planner that turns missed questions into future review.
+LockIN is a calm study planner that turns missed questions into future review, paired with separate student and teacher classroom accounts.
 
 ## Run locally
 
-From this folder, install the backend dependencies and start the website.
+From this folder, install the backend dependencies and start the server:
 
 ```text
 python -m pip install -r requirements.txt
 python server.py
 ```
 
-Open `http://127.0.0.1:8000`. Use `python server.py --port 8001` to choose another port.
+Open `http://127.0.0.1:8000`. Use `python server.py --port 8003` to choose another port.
 
-## Study progress database
+## Database & storage
 
-FastAPI saves learner profiles, study time, focus drafts, test results, custom lessons and learning gaps through SQLAlchemy. The default database is the local `lockin.db` file. Set `DATABASE_URL` in the server environment to use a PostgreSQL database such as Neon.
+FastAPI persists all student accounts, teacher accounts, sessions, daily study logs, focus drafts, check results, custom lessons, learning memories, classrooms, enrollments, published work, and grades through SQLAlchemy.
 
-The browser keeps a copy and retries pending changes. If two copies change, the website asks which version to keep. Existing browser profiles are copied to the database when opened.
+- **Local default:** SQLite (`lockin.db`).
+- **PostgreSQL / Neon:** Set `DATABASE_URL` in the server environment before running `server.py`:
 
-Records currently use the browser's learner ID. Email verification and account lookup are not connected, so another device cannot yet find a profile by email.
+```powershell
+$env:DATABASE_URL = Read-Host "Paste Neon connection string"
+$env:GENIFFY_API_KEY = Read-Host "Paste Geniffy API key"
+.\.venv\Scripts\python.exe server.py --port 8003
+```
 
-## Geniffy
+## Geniffy integration
 
-Set `GENIFFY_API_KEY` in the server process environment to connect learning memory to Geniffy. Without it, LockIN runs in browser demo mode. The footer shows the current storage mode and offers a retry if sync fails. Keep the key outside the repository.
+Set `GENIFFY_API_KEY` in the server environment to sync each student's active and mastered learning memories to their isolated Geniffy space (`lockin-{student_id}`). Without `GENIFFY_API_KEY`, learning memories remain stored in the LockIN database (SQLite or PostgreSQL), and the footer reflects the active storage state with a retry option if Geniffy sync fails. Keep API keys outside the repository.
 
-Each learner gets a separate Geniffy space. LockIN keeps a browser copy for the study flow and retries pending changes when that learner next connects. Learner profiles and their IDs are stored in the browser; this prototype has no account sign-in or cross-device profile discovery. See the [Geniffy spaces documentation](https://docs.geniffy.com/keys-and-spaces).
+## Implemented features
 
-## Current build
+- **Separate Student & Teacher accounts:** Independent email/password authentication (`PBKDF2-HMAC-SHA256`) and role-scoped HTTP-only session cookies so student and teacher profiles stay completely separate.
+- **Student onboarding & profile setup:** Choose class level (`Class 5`–`Class 12`), study subjects (plus custom subjects), preferred language, and daily study goal (`15`, `20`, `30`, or `45` minutes).
+- **Study & memory loop (`Plan → Study → Check → Remember → Return → Improve`):**
+  - **Today:** Daily goal progress bar, subject switcher, focus session starter, quick check, gentle review cards for remembered gaps, and classroom lessons.
+  - **Focus session:** Study timer with pause/resume, persistent draft saving, and concise refresher notes.
+  - **Quick check:** Focused questions with reasoning capture; wrong answers without reasoning ask a gentle follow-up instead of guessing, and remembered gaps resolve after two consecutive correct reviews.
+  - **Progress & Memory transparency:** View active and improving topics, and review, correct, or forget any stored learning memory.
+- **Private classrooms & Teacher View:**
+  - **Teachers:** Create classrooms with unique 6-character join codes, publish study lessons, written assignments, and auto-graded multiple-choice tests, review student rosters and submissions, and grade assignments with feedback.
+  - **Teacher insights:** Aggregates anonymized recurring misconceptions across enrolled students in the classroom without exposing individual names or rankings, and recommends the top group review topic.
+  - **Students:** Join classrooms by code, view published lessons, complete assignments and tests, review explanations, and optionally save missed test questions to their personal study review list.
 
-- Select or change Classes 5–12 and subjects in profile setup. The catalog includes common school subjects, languages and senior secondary electives.
-- Each listed combination has a starter topic, study notes and a three-question check. Choose Other subject to create a lesson and questions for a subject outside the catalog.
-- Tests suggests a topic check, focused review of missed questions, and a recall retake after a completed check.
-- Missed answers and reasoning return in later checks and clear from active review after two correct reviews. A later mistake returns the topic to review.
-- Add and switch learner profiles on this browser. Teacher View combines their active gaps with nine fictional test profiles and shows counts without names or rankings.
-- The homepage offers **Create Student Profile** and **Create Teacher Profile**, with links to return to each workspace. Students use the study and classroom pages. Teachers create classrooms, publish work, and review or grade submissions.
-- The classroom uses shared database records for fictional examples. Students can explicitly share only their current browser’s study minutes and check count with the selected demo profile. Use fictional names and sample work only. Real account access and private classrooms are still unfinished.
-- Focus sessions can pause and resume. Switching learners saves time from an open session.
-- Geniffy has also been used to record this project's plan and coding checkpoints.
+See [ROADMAP.md](ROADMAP.md) for sequence status and roadmap details.
 
-Subject offerings and syllabuses vary by school and board. The catalog provides starter topics and can be extended in `curriculum.js` and `subjects.js`. A live Geniffy sync requires an account API key. The local demo works without one.
+## Tests
 
-See [ROADMAP.md](ROADMAP.md) for sequence status and next steps.
+Run the automated test suite from the repository root:
 
-## Classroom workflow
-
-Open `http://127.0.0.1:8000/` and choose a profile type. Teachers can create a classroom after creating a demo profile. Students select a classroom and create a demo profile. Publish work in the teacher workspace, submit it in the student workspace, and refresh the teacher workspace to review the result. Separate navigation does not provide private account access.
-
-Run the classroom workflow tests with `python -m unittest discover -s tests -v` from the project environment. The tests use a temporary SQLite database.
+```text
+python -m unittest discover -s tests -v
+```

@@ -1,19 +1,21 @@
 .home-header-label { color: var(--muted); font-size: 14px; font-weight: 600; }
-.home-main { width: min(820px, 100%); margin: 0 auto; padding-top: clamp(44px, 9vh, 100px); }
+.home-main { width: min(860px, 100%); margin: 0 auto; padding-top: clamp(38px, 8vh, 88px); }
 .home-intro { text-align: center; margin-bottom: 32px; }
 .home-intro p:last-child { line-height: 1.6; margin-bottom: 0; }
 .workspace-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .workspace-card { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(22px, 4vw, 32px); }
-.workspace-symbol { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; font: 800 22px Manrope, sans-serif; margin-bottom: 24px; }
+.workspace-symbol { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; font: 800 22px Manrope, sans-serif; margin-bottom: 20px; }
 .student-card .workspace-symbol { background: var(--lavender); }
 .teacher-card .workspace-symbol, .teacher-card .primary { background: var(--mint); }
 .workspace-card > p:not(.eyebrow) { color: var(--muted); line-height: 1.6; flex: 1; }
-.workspace-card .primary { width: 100%; text-align: center; }
-.workspace-return { color: #6753a0; font-weight: 700; text-decoration: none; margin: 15px auto 0; font-size: 14px; }
+.workspace-actions { display: grid; gap: 10px; width: 100%; margin-top: 8px; }
+.workspace-card .primary, .workspace-card .secondary, .workspace-card .soft-button { width: 100%; text-align: center; }
+.workspace-return { color: #6753a0; font-weight: 700; text-decoration: none; margin: 4px auto 0; font-size: 14px; }
 .workspace-return:hover { text-decoration: underline; }
-.home-note { text-align: center; color: var(--muted); font-size: 13px; line-height: 1.5; margin: 22px 0 0; }
+.home-status { font-size: 13px; color: #397154; background: #e8f7ef; padding: 6px 12px; border-radius: 999px; font-weight: 700; margin-bottom: 12px; }
+.home-note { text-align: center; color: var(--muted); font-size: 13px; line-height: 1.5; margin: 24px 0 0; }
 @media (max-width: 640px) {
   .workspace-grid { grid-template-columns: 1fr; }
-  .home-main { padding-top: 36px; }
+  .home-main { padding-top: 32px; }
   .workspace-symbol { margin-bottom: 14px; }
 }

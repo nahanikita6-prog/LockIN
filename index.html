@@ -8,38 +8,44 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="home.css" />
+    <script type="module" src="home.js"></script>
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="/" aria-label="LockIN home"><span class="brand-mark">L</span><span>LockIN</span></a>
-        <span class="home-header-label">Learning workspace</span>
+        <span class="home-header-label">Personalized Study &amp; Classroom</span>
       </header>
       <main class="home-main">
         <section class="home-intro">
-          <p class="eyebrow">Welcome to LockIN</p>
+          <p class="eyebrow">Lock in. Learn from what you missed.</p>
           <h1>Choose your workspace.</h1>
-          <p class="muted">Create a profile to get started, or return to your workspace.</p>
+          <p class="muted">Create your own student or teacher account, or sign in to continue.</p>
         </section>
-        <section class="workspace-grid" aria-label="Profile options">
-          <article class="card workspace-card student-card">
+        <section class="workspace-grid" aria-label="Workspace options">
+          <article class="card workspace-card student-card" id="student-home-card">
             <span class="workspace-symbol" aria-hidden="true">S</span>
-            <p class="eyebrow">Student workspace</p>
+            <p class="eyebrow">Student profile</p>
             <h2>For students</h2>
-            <p>Plan study sessions, complete assignments and tests, and follow your progress.</p>
-            <a class="primary" href="student.html?setup=1">Create Student Profile</a>
-            <a class="workspace-return" href="student.html">Open student workspace</a>
+            <p>Set daily study goals, run focus sessions, take quick checks, review remembered learning gaps, and join classrooms.</p>
+            <div class="workspace-actions" id="student-home-actions">
+              <a class="primary" href="study.html?mode=register">Create Student Profile</a>
+              <a class="soft-button" href="study.html">Sign In as Student</a>
+              <a class="workspace-return" href="student.html">Open Classroom</a>
+            </div>
           </article>
-          <article class="card workspace-card teacher-card">
+          <article class="card workspace-card teacher-card" id="teacher-home-card">
             <span class="workspace-symbol" aria-hidden="true">T</span>
-            <p class="eyebrow">Teacher workspace</p>
+            <p class="eyebrow">Teacher profile</p>
             <h2>For teachers</h2>
-            <p>Create classrooms, publish assignments and tests, and review class results.</p>
-            <a class="primary" href="teacher.html?setup=1">Create Teacher Profile</a>
-            <a class="workspace-return" href="teacher.html">Open teacher workspace</a>
+            <p>Create classrooms with join codes, publish lessons, assignments, and tests, grade submissions, and inspect anonymized class gaps.</p>
+            <div class="workspace-actions" id="teacher-home-actions">
+              <a class="primary" href="teacher.html?mode=register">Create Teacher Profile</a>
+              <a class="soft-button" href="teacher.html">Sign In as Teacher</a>
+            </div>
           </article>
         </section>
-        <p class="home-note">Demo workspaces use shared fictional profiles. Private account access is not available yet.</p>
+        <p class="home-note">Student and teacher accounts are stored separately so study progress, learning memories, and classroom records remain private.</p>
       </main>
       <footer>Small steps count. Come back when you’re ready. <span>✦</span></footer>
     </div>

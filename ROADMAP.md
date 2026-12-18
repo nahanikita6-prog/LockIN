@@ -7,16 +7,16 @@
 | Sequence | Status | Notes |
 | --- | --- | --- |
 | Phase 1 — Lock the First Learning Scope | Complete | Class 10 Mathematics; quadratic equations, with sign errors in factoring as the first learning gap. |
-| Phase 2 — Build the Student Study Flow | Complete | Profile, daily plan, focus timer, quick check, and progress screen. Pushed in commit `4198f78`. |
-| Phase 3 — Add the Memory Loop | Implemented; live verification needs an API key | Separate learner spaces sync to Geniffy when configured. Browser demo mode remains available; gaps return in later checks and clear after two correct reviews. |
-| Phase 4 — Add the Teacher View | Complete in prototype | Aggregate active gaps across nine fictional test profiles and browser learner profiles; suggest a group review without names or rankings. |
-| Phase 5 — End-to-End Polish & Validation | Complete in prototype | Browser walkthrough verified setup, focus pause and resume, check-in, reasoning capture, targeted review, repeated mastery, and teacher counts. Polished scope labels, navigation, and returning gaps. |
-| Class and subject expansion | Implemented | Classes 5–12 have a catalog of starter topics, editable profile settings, custom subjects and lessons, and suggested practice tests. School syllabuses vary by board. |
-| Study progress backend | Implemented locally | FastAPI and SQLAlchemy persist profiles and progress in SQLite or configured PostgreSQL. Browser sync supports retries and version conflicts. Email account lookup remains unconnected. |
-| Classroom workspaces | Implemented in prototype | Separate teacher and student pages support fictional profiles, classrooms, published assignments and tests, submissions, grading, and shared study summaries. Real account access remains open. |
-| Role selection homepage | Implemented in prototype | The homepage offers separate student and teacher profile setup and workspace navigation. Private account access remains open. |
+| Phase 2 — Build the Student Study Flow | Complete | Profile setup, daily plan, focus timer, quick check, and progress screen. |
+| Phase 3 — Add the Memory Loop | Implemented | Separate learner spaces persist in SQLite/PostgreSQL and sync to Geniffy when `GENIFFY_API_KEY` is configured. Gaps return in later checks and clear after two consecutive correct reviews. |
+| Phase 4 — Add the Teacher View | Complete | Aggregates anonymized active gaps across enrolled students in a classroom and suggests the highest-impact group review topic without names or rankings. |
+| Phase 5 — End-to-End Polish & Validation | Complete | Verified setup, focus pause/resume, quick checks, reasoning capture, targeted review, repeated mastery, and teacher insights. |
+| Class and subject expansion | Implemented | Classes 5–12 backend curriculum catalog, multi-subject selection, preferred language, custom lessons, and suggested practice checks. |
+| Real accounts & backend storage | Implemented | Separate student and teacher accounts with PBKDF2 password hashing, isolated HTTP-only sessions, SQLite/PostgreSQL persistence, and private classroom join codes. |
+| Classroom workspaces | Implemented | Teachers create classrooms, share join codes, publish lessons, assignments, and auto-graded tests, grade submissions, and view anonymized class insights. |
+| Role selection homepage | Implemented | Separate student and teacher onboarding and sign-in flows with active session awareness. |
 
-**Geniffy note:** Geniffy tracks this project's plan and coding history. The website can sync learning gaps to separate Geniffy spaces through its local server when `GENIFFY_API_KEY` is configured. Live service verification remains open until a key is available.
+**Geniffy note:** LockIN stores all learning memories in its SQL database and syncs each student's space (`lockin-{student_id}`) to Geniffy when `GENIFFY_API_KEY` is set.
 
 ## 1. Product Vision & Core Philosophy
 
@@ -44,7 +44,7 @@ To deliver a polished, end-to-end working product, the first version focuses tig
 | **Students (Fixing Gaps)** | Struggle to recognize and fix repeated mistakes | Tracks specific misconceptions without judgment and brings them back at the right time with targeted hints. |
 | **Teachers** | Need to follow student progress and set classroom work. | Create classrooms, publish assignments and tests, review submissions and grades, and use study insights to plan lessons. |
 
-*Note: For the Buildathon version, fictional/test student profiles are used to demonstrate individual memory spaces and the class-wide Teacher View.*
+*Note: LockIN now uses real, separate student and teacher accounts stored in SQLite or PostgreSQL, with private classrooms joined via teacher-generated join codes.*
 
 ## 3. The Core Study & Memory Loop
 
@@ -164,7 +164,7 @@ Below is the visual and functional layout of the six core screens in the first v
 
 ```
 +-------------------------------------------------------+
-|  Good afternoon, Aarav! ✨                            |
+|  Good afternoon, <Student Name>! ✨                   |
 |  Daily Goal: 15 / 30 mins completed   [█████░░░░░]    |
 +-------------------------------------------------------+
 |  TODAY'S PLAN                                         |
@@ -238,7 +238,7 @@ Below is the visual and functional layout of the six core screens in the first v
 +-------------------------------------------------------+
 |  💡 SUGGESTED NEXT GROUP REVIEW (Butter Yellow Card)  |
 |  "Sign errors when factoring negative constants"      |
-|  6 of 10 test students recently missed this.          |
+|  6 of 10 students recently missed this.               |
 +-------------------------------------------------------+
 |  COMMON MISCONCEPTIONS                                |
 |  • Sign errors in factoring .......... 6 students     |
@@ -250,13 +250,11 @@ Below is the visual and functional layout of the six core screens in the first v
 
 ### G. Student Classroom
 
-Students choose a classroom and create a demo student profile. The classroom lists published assignments and tests, due dates, submission status, scores, and feedback. Students write assignment responses and answer test questions online. Tests receive an automatic score. Students can explicitly share study time and completed check counts from the Study page.
+Students sign into their separate student account, join a classroom with a teacher's 6-character join code, view published study lessons, assignments, and tests, submit answers online, see automatic test scores and explanations, review assignment grades and feedback, and optionally save missed test questions to their personal study review list.
 
 ### H. Teacher Workspace
 
-Teachers create a demo profile and classrooms, publish written assignments or multiple-choice tests, review student progress, and grade written work with feedback. The existing local Study insights view remains available for reviewing common learning gaps.
-
-The current classroom is a shared demonstration. Use fictional profiles and sample work only. Real student accounts and private classroom access remain future work.
+Teachers sign into their separate teacher account, create classrooms with shareable join codes, publish study lessons, written assignments, or multiple-choice tests, review real enrolled student progress, grade written assignments with feedback, and inspect anonymized class misconception insights in the Insights tab.
 
 ## 6. Build Roadmap
 
@@ -274,7 +272,7 @@ The current classroom is a shared demonstration. Use fictional profiles and samp
 
 ### Phase 3 — Add the Memory Loop (Geniffy)
 
-* Give each student profile an isolated Geniffy memory space.
+* Give each student profile an isolated database & Geniffy memory space.
 
 * Save wrong attempts and student reasoning (prompting for clarification if unclear).
 
@@ -284,7 +282,7 @@ The current classroom is a shared demonstration. Use fictional profiles and samp
 
 ### Phase 4 — Add the Teacher View
 
-* Aggregate recurring misconceptions across the test class.
+* Aggregate recurring misconceptions across enrolled students in a classroom.
 
 * Display affected student counts and highlight a recommended topic for group review.
 
@@ -296,16 +294,16 @@ The current classroom is a shared demonstration. Use fictional profiles and samp
 
 ### Phase 6 — Separate Classroom Workspaces
 
-* Build separate student and teacher pages with demo profile creation.
-* Let teachers create classrooms and publish written assignments and multiple-choice tests.
-* Let students submit work online, see scores and feedback, and share study summaries explicitly.
-* Save classroom records in the database and verify the teacher review and student submission flows.
+* Build separate student and teacher workspaces backed by real database tables.
+* Let teachers create classrooms and publish study lessons, written assignments, and multiple-choice tests.
+* Let students join classrooms by code, submit work online, and see scores and feedback.
+* Save all classroom records in SQLite or PostgreSQL and verify end-to-end flows.
 
 ### Phase 7 — Real Classroom Accounts and Access
 
-* Connect real student and teacher accounts to their own classrooms.
-* Provide private classroom membership and appropriate access to student records.
-* Verify cross-device progress and classroom workflows before using real student data.
+* Connect separate student and teacher accounts (`student_accounts` and `teacher_accounts`) with isolated session cookies.
+* Enforce private classroom membership via join codes and teacher ownership checks.
+* Persist cross-device progress, focus drafts, learning memories, and classroom records in the database.
 
 ### Phase 8 — Classroom Improvements
 
