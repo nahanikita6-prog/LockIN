@@ -1,4 +1,5 @@
 import { StudentMemoryStore } from './memory-store.js';
+import { GeniffyMemorySync } from './memory-sync.js';
 import { demoClass } from './demo-class.js';
 
 const app = document.querySelector('#app');
@@ -25,6 +26,7 @@ const lesson = {
 
 let state = readState();
 const memoryStore = new StudentMemoryStore(state);
+const memorySync = new GeniffyMemorySync(memoryStore, saveState, updateMemoryStatus);
 let activeView = 'today';
 let focusTimer = null;
 let secondsLeft = 15 * 60;
@@ -33,13 +35,15 @@ let questionIndex = 0;
 let correctCount = 0;
 let questionQueue = lesson.questions.map((_, index) => index);
 let editingProfile = false;
+let creatingProfile = false;
+let profileLoading = false;
 let editingMemoryId = null;
 let focusInProgress = false;
 
 function readState() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORE_KEY)) || {};
-    const next = { profile: null, days: {}, checks: [], memorySpaces: {}, ...stored };
+    const next = { profile: null, otherProfiles: [], days: {}, checks: [], memorySpaces: {}, ...stored };
     if (next.profile && !next.profile.id) next.profile.id = `student-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     if (next.profile) {
       next.profile.days ||= next.days;
@@ -49,9 +53,26 @@ function readState() {
       });
     }
     return next;
-  } catch { return { profile: null, days: {}, checks: [], memorySpaces: {} }; }
+  } catch { return { profile: null, otherProfiles: [], days: {}, checks: [], memorySpaces: {} }; }
 }
 function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function updateMemoryStatus(mode) {
+  const messages = {
+    loading: 'Loading learning memory…',
+    local: 'Demo memory stays in this browser.',
+    geniffy: 'Learning memory is connected to Geniffy.',
+    error: 'Geniffy is unavailable. Changes are kept in this browser until sync succeeds.',
+  };
+  document.querySelector('#memory-status').textContent = messages[mode];
+  document.querySelector('#retry-memory').hidden = mode !== 'error';
+}
+async function openProfileMemory() {
+  profileLoading = true;
+  app.innerHTML = '<p class="muted">Loading your learning memory…</p>';
+  await memorySync.load(activeStudentId());
+  profileLoading = false;
+  render();
+}
 function todayKey() { return new Date().toLocaleDateString('en-CA'); }
 function activeStudentId() { return state.profile?.id || null; }
 function todayData() {
@@ -79,7 +100,7 @@ function setNav(view) {
   });
 }
 function render() {
-  if (!state.profile || editingProfile) return renderSetup();
+  if (!state.profile || editingProfile || creatingProfile) return renderSetup();
   if (activeView === 'focus') return renderFocus();
   if (activeView === 'check') return renderCheck();
   if (activeView === 'result') return renderResult();
@@ -91,10 +112,11 @@ function render() {
 
 function renderSetup() {
   const previous = state.profile;
-  const isEditing = editingProfile && Boolean(previous);
+  const isAdding = creatingProfile && Boolean(previous);
+  const isEditing = editingProfile && Boolean(previous) && !isAdding;
   setNav('today');
   app.innerHTML = `<section class="setup-wrap">
-    <p class="eyebrow">A little space to focus</p><h1>Let’s make studying feel manageable.</h1>
+    <p class="eyebrow">A little space to focus</p><h1>${isAdding ? 'Set up another learner.' : 'Let’s make studying feel manageable.'}</h1>
     <p class="muted">A few quick details help shape your daily plan. You can change these any time.</p>
     <form id="setup-form" class="card setup-form">
       <label>Your name<input name="name" autocomplete="given-name" placeholder="e.g. Aarav" required maxlength="40" value="${isEditing ? escapeHtml(previous.name) : ''}" /></label>
@@ -103,16 +125,50 @@ function renderSetup() {
         <div class="choice-row">${[15, 30, 45].map((n, i) => `<label class="choice"><input type="radio" name="goal" value="${n}" ${isEditing ? (previous.goal === n ? 'checked' : '') : (i === 1 ? 'checked' : '')}><span>${n} min</span></label>`).join('')}</div>
       </fieldset>
       <button class="primary" type="submit">${isEditing ? 'Save my plan' : 'Set up my plan'} <span aria-hidden="true">→</span></button>
-      ${isEditing ? '<button class="text-button" type="button" id="cancel-profile">Cancel</button>' : ''}
+      ${isEditing || isAdding ? '<button class="text-button" type="button" id="cancel-profile">Cancel</button>' : ''}
     </form>
+    ${isEditing ? `<section class="card learner-switch"><h2>Profiles on this browser</h2><p class="muted">Each learner has a separate study plan and memory.</p>
+      <div class="button-row"><button class="soft-button" id="add-learner">Add another learner</button>
+      ${(state.otherProfiles || []).map(profile => `<button class="soft-button switch-learner" data-id="${escapeHtml(profile.id)}">Switch to ${escapeHtml(profile.name)}</button>`).join('')}</div></section>` : ''}
   </section>`;
-  if (isEditing) document.querySelector('#cancel-profile').onclick = () => { editingProfile = false; render(); };
-  document.querySelector('#setup-form').addEventListener('submit', event => {
+  if (isEditing || isAdding) document.querySelector('#cancel-profile').onclick = () => {
+    editingProfile = isAdding; creatingProfile = false; render();
+  };
+  if (isEditing) {
+    document.querySelector('#add-learner').onclick = () => { creatingProfile = true; editingProfile = false; render(); };
+    document.querySelectorAll('.switch-learner').forEach(button => button.onclick = () => switchLearner(button.dataset.id));
+  }
+  document.querySelector('#setup-form').addEventListener('submit', async event => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    state.profile = { ...(isEditing ? previous : {}), id: isEditing ? previous.id : `student-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: form.get('name').trim(), level: lesson.level, subject: lesson.subject, goal: Number(form.get('goal')), days: previous?.days || {}, checks: previous?.checks || [] };
-    editingProfile = false; saveState(); render();
+    if (isAdding) {
+      profileLoading = true;
+      app.innerHTML = '<p class="muted">Setting up the learner…</p>';
+      await memorySync.work;
+      saveOpenFocus();
+      state.otherProfiles ||= [];
+      state.otherProfiles.push(previous);
+    }
+    state.profile = { ...(isEditing ? previous : {}), id: isEditing ? previous.id : `student-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: form.get('name').trim(), level: lesson.level, subject: lesson.subject, goal: Number(form.get('goal')), days: isEditing ? previous.days : {}, checks: isEditing ? previous.checks : [] };
+    editingProfile = false; creatingProfile = false; saveState();
+    if (isEditing) render();
+    else await openProfileMemory();
   });
+}
+
+async function switchLearner(id) {
+  const next = (state.otherProfiles || []).find(profile => profile.id === id);
+  if (!next) return;
+  profileLoading = true;
+  app.innerHTML = '<p class="muted">Switching learner…</p>';
+  await memorySync.work;
+  saveOpenFocus();
+  state.otherProfiles = state.otherProfiles.filter(profile => profile.id !== id);
+  state.otherProfiles.push(state.profile);
+  state.profile = next;
+  editingProfile = false; creatingProfile = false;
+  setNav('today'); saveState();
+  await openProfileMemory();
 }
 
 function renderToday() {
@@ -167,14 +223,18 @@ function renderFocus() {
     else { const timer = document.querySelector('.timer'); if (timer) timer.textContent = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`; }
   }, 1000);
 }
-function finishFocus() {
+function saveOpenFocus(completed = false) {
+  if (!focusInProgress) return;
   clearInterval(focusTimer);
   const elapsedSeconds = 15 * 60 - secondsLeft;
   const day = todayData();
   day.seconds += elapsedSeconds;
   day.minutes = Math.floor(day.seconds / 60);
-  todayData().sessions += 1;
-  focusInProgress = false; saveState(); startQuickCheck();
+  if (elapsedSeconds || completed) day.sessions += 1;
+  focusInProgress = false; secondsLeft = 15 * 60; paused = false;
+}
+function finishFocus() {
+  saveOpenFocus(true); saveState(); startQuickCheck();
 }
 
 function renderCheck() {
@@ -198,8 +258,10 @@ function renderCheck() {
       if (correct) {
         correctCount += 1;
         mastery = memoryStore.recordCorrect(activeStudentId(), q.id);
+        if (mastery) memorySync.changed(activeStudentId());
       } else {
         memoryStore.recordMistake(activeStudentId(), q, q.options[answer], explanation);
+        memorySync.changed(activeStudentId());
       }
       saveState();
       feedback.innerHTML = `<div class="feedback ${correct ? 'good' : 'try'}">${correct ? 'That’s right.' : 'Good catch—now we know what to practise.'} ${q.explain}${mastery?.mastered ? ' You’ve answered this remembered question correctly twice, so it is cleared from your review list.' : ''}</div>`;
@@ -254,7 +316,7 @@ function renderProgress() {
       <div class="progress-item"><div><strong>Study time</strong><p>A little adds up</p></div><span class="tag">${minutes} min</span></div>
       <div class="progress-item"><div><strong>Quick check-ins</strong><p>Practice makes learning stick</p></div><span class="tag mint">${checks}</span></div>
     </div></section><aside class="card tip-card"><p class="eyebrow">One topic at a time</p><h3>${lesson.title}</h3><p>${lesson.topic}. Keep practising at your own pace.</p><button class="secondary" id="review-topic" style="margin-top:17px">Review this topic</button></aside></div>
-    <section class="card memory-panel"><div class="session-head"><div><p class="eyebrow">Your learning memory</p><h2>Remembered topics</h2><p class="muted">These notes are private to this profile. Demo data stays in this browser; it is not yet connected to a student Geniffy API.</p></div><span class="tag">${memories.active.length} active</span></div>
+    <section class="card memory-panel"><div class="session-head"><div><p class="eyebrow">Your learning memory</p><h2>Remembered topics</h2><p class="muted">These notes belong to this learner profile. Check the storage status below.</p></div><span class="tag">${memories.active.length} active</span></div>
       ${memories.active.length ? `<div class="progress-list">${memories.active.map(memoryMarkup).join('')}</div>` : '<div class="empty-memory">No active learning gaps. If a question trips you up, it will appear here for a gentle review.</div>'}
       ${memories.mastered.length ? `<h3 style="margin-top:24px">Topics improving</h3><div class="progress-list">${memories.mastered.map(memoryMarkup).join('')}</div>` : ''}
     </section>`;
@@ -264,11 +326,11 @@ function renderProgress() {
   document.querySelectorAll('.save-memory').forEach(button => button.onclick = () => {
     const note = document.querySelector(`[data-memory-note="${CSS.escape(button.dataset.memoryId)}"]`).value;
     memoryStore.correct(activeStudentId(), button.dataset.memoryId, note);
-    editingMemoryId = null; saveState(); render();
+    editingMemoryId = null; memorySync.changed(activeStudentId()); render();
   });
   document.querySelectorAll('.forget-memory').forEach(button => button.onclick = () => {
     memoryStore.forget(activeStudentId(), button.dataset.memoryId);
-    saveState(); render();
+    memorySync.changed(activeStudentId()); render();
   });
 }
 
@@ -278,33 +340,43 @@ function renderTeacher() {
     'zero-product': { title: 'Applying the zero product rule', questionIds: ['zero-product'], nextStep: 'Practise setting each bracket to zero, one at a time.' },
     'negative-sum': { title: 'Keeping signs straight with two negative factors', questionIds: ['negative-sum'], nextStep: 'Practise how two negative factors multiply to a positive constant.' },
   };
-  const activeIds = new Set(memoryStore.list(activeStudentId()).active.map(memory => memory.questionId));
-  const classSize = demoClass.length + 1;
+  const learners = [state.profile, ...(state.otherProfiles || [])];
+  const activeIds = learners.map(profile => new Set(memoryStore.list(profile.id).active.map(memory => memory.questionId)));
+  const classSize = demoClass.length + learners.length;
   const totals = Object.entries(labels).map(([id, label]) => {
     const sampleCount = demoClass.filter(student => student.gaps.includes(id)).length;
-    const learnerCount = label.questionIds.some(questionId => activeIds.has(questionId)) ? 1 : 0;
+    const learnerCount = activeIds.filter(ids => label.questionIds.some(questionId => ids.has(questionId))).length;
     return { id, ...label, count: sampleCount + learnerCount };
   }).sort((a, b) => b.count - a.count);
   const suggested = totals[0];
   app.innerHTML = `<section class="intro"><p class="eyebrow">Teacher view · demo class</p><h1>See what the class could practise together.</h1><p>Recurring learning gaps, shared without student names or rankings.</p></section>
-    <section class="card teacher-recommendation"><p class="eyebrow">Suggested next group review</p><h2>${escapeHtml(suggested.title)}</h2><p>${suggested.count} of ${classSize} students in this fictional class show this active gap.</p><p class="muted">${escapeHtml(suggested.nextStep)}</p><span class="tag">Good topic for a group warm-up</span></section>
-    <section class="card teacher-list"><div class="session-head"><div><p class="eyebrow">Class patterns</p><h2>Common misconceptions</h2><p class="muted">Fictional test profiles plus the active learner profile (${classSize} total).</p></div><span class="tag mint">No names shown</span></div>
+    <section class="card teacher-recommendation"><p class="eyebrow">Suggested next group review</p><h2>${escapeHtml(suggested.title)}</h2><p>${suggested.count} of ${classSize} students in this demo class show this active gap.</p><p class="muted">${escapeHtml(suggested.nextStep)}</p><span class="tag">Good topic for a group warm-up</span></section>
+    <section class="card teacher-list"><div class="session-head"><div><p class="eyebrow">Class patterns</p><h2>Common misconceptions</h2><p class="muted">Fictional test profiles plus learners on this browser (${classSize} total).</p></div><span class="tag mint">No names shown</span></div>
       <div class="teacher-rows">${totals.map(item => `<article class="teacher-row"><div class="teacher-row-top"><strong>${escapeHtml(item.title)}</strong><span>${item.count} / ${classSize} students</span></div><div class="progress-track"><div class="progress-fill teacher-bar" style="width:${Math.round(item.count / classSize * 100)}%"></div></div></article>`).join('')}</div>
-      <p class="muted teacher-note">Demo data: 9 fictional test profiles and the current profile’s active learning memories. Counts update as that learner’s misconceptions are captured or resolved.</p></section>`;
+      <p class="muted teacher-note">Demo data: 9 fictional test profiles and the active learning memories of learners on this browser. Counts update as gaps are captured or resolved.</p></section>`;
 }
 
 navButtons.forEach(button => button.addEventListener('click', () => {
-  if (!state.profile) return;
+  if (!state.profile || profileLoading) return;
+  editingProfile = false; creatingProfile = false;
   setNav(button.dataset.view); render();
 }));
 document.querySelector('.brand').addEventListener('click', event => {
   event.preventDefault();
-  if (!state.profile) return;
-  editingProfile = false; setNav('today'); render();
+  if (!state.profile || profileLoading) return;
+  editingProfile = false; creatingProfile = false; setNav('today'); render();
 });
 profileButton.addEventListener('click', () => {
-  if (!state.profile) return;
+  if (!state.profile || profileLoading) return;
   if (activeView === 'focus') setNav('today');
-  editingProfile = true; render();
+  creatingProfile = false; editingProfile = true; render();
 });
-render();
+document.querySelector('#retry-memory').addEventListener('click', async () => {
+  if (profileLoading) return;
+  profileLoading = true;
+  await memorySync.load(activeStudentId());
+  profileLoading = false;
+  if (!editingProfile && ['today', 'progress', 'teacher'].includes(activeView)) render();
+});
+if (state.profile) openProfileMemory();
+else render();

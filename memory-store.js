@@ -1,6 +1,5 @@
-// The roadmap's student-specific Geniffy API is not exposed by the Geniffy
-// personal-memory tools available to this build. This adapter keeps the demo
-// loop private to the browser profile and can be replaced by a real service.
+// The browser copy supports the study loop offline. GeniffyMemorySync connects
+// these profile spaces to the server when Geniffy is configured.
 export class StudentMemoryStore {
   constructor(state) {
     this.state = state;

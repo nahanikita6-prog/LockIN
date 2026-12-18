@@ -71,6 +71,8 @@ h3 { font-size: 17px; margin-bottom: 8px; }
 .setup-form { display: grid; gap: 18px; }
 .scope-note { padding: 15px 17px; border-radius: 14px; background: #f5f1ff; }
 .scope-note p { margin: 5px 0 0; color: var(--muted); line-height: 1.5; font-size: 13px; }
+.learner-switch { margin-top: 18px; }
+.learner-switch .button-row { justify-content: flex-start; }
 label { display: grid; gap: 8px; font-size: 13px; font-weight: 700; }
 input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 13px; padding: 13px 14px; color: var(--plum); background: #fff; outline: none; }
 input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0 0 0 3px #b9a7f533; }
@@ -121,6 +123,8 @@ input:focus, select:focus, textarea:focus { border-color: #a995ec; box-shadow: 0
 .teacher-row .progress-track { margin: 10px 0 0; background: #f4efff; }
 .teacher-bar { background: #b9a7f5; }
 .teacher-note { margin: 20px 0 0; font-size: 13px; line-height: 1.5; }
+.memory-status { margin: 6px 0 0; font-size: 12px; }
+.memory-status .text-button { padding: 2px 5px; }
 .hidden { display: none !important; }
 @media (max-width: 760px) {
   .app-shell { width: min(100% - 28px, 620px); }
