@@ -13,6 +13,7 @@
 | Phase 5 — End-to-End Polish & Validation | Complete in prototype | Browser walkthrough verified setup, focus pause and resume, check-in, reasoning capture, targeted review, repeated mastery, and teacher counts. Polished scope labels, navigation, and returning gaps. |
 | Class and subject expansion | Implemented | Classes 5–12 have a catalog of starter topics, editable profile settings, custom subjects and lessons, and suggested practice tests. School syllabuses vary by board. |
 | Study progress backend | Implemented locally | FastAPI and SQLAlchemy persist profiles and progress in SQLite or configured PostgreSQL. Browser sync supports retries and version conflicts. Email account lookup remains unconnected. |
+| Classroom workspaces | Implemented in prototype | Separate teacher and student pages support fictional profiles, classrooms, published assignments and tests, submissions, grading, and shared study summaries. Real account access remains open. |
 
 **Geniffy note:** Geniffy tracks this project's plan and coding history. The website can sync learning gaps to separate Geniffy spaces through its local server when `GENIFFY_API_KEY` is configured. Live service verification remains open until a key is available.
 
@@ -40,7 +41,7 @@ To deliver a polished, end-to-end working product, the first version focuses tig
 | ----- | ----- | ----- |
 | **Students (Daily Planning)** | Want a manageable, low-stress plan for the day | Breaks studying into bite-sized focus sessions with flexible daily time goals and clear progress. |
 | **Students (Fixing Gaps)** | Struggle to recognize and fix repeated mistakes | Tracks specific misconceptions without judgment and brings them back at the right time with targeted hints. |
-| **Teachers** | Need to see which topics or misconceptions need class-wide attention | Aggregates recurring mistakes across students and recommends the highest-impact topic for the next group review. |
+| **Teachers** | Need to follow student progress and set classroom work. | Create classrooms, publish assignments and tests, review submissions and grades, and use study insights to plan lessons. |
 
 *Note: For the Buildathon version, fictional/test student profiles are used to demonstrate individual memory spaces and the class-wide Teacher View.*
 
@@ -246,6 +247,16 @@ Below is the visual and functional layout of the six core screens in the first v
 
 ```
 
+### G. Student Classroom
+
+Students choose a classroom and create a demo student profile. The classroom lists published assignments and tests, due dates, submission status, scores, and feedback. Students write assignment responses and answer test questions online. Tests receive an automatic score. Students can explicitly share study time and completed check counts from the Study page.
+
+### H. Teacher Workspace
+
+Teachers create a demo profile and classrooms, publish written assignments or multiple-choice tests, review student progress, and grade written work with feedback. The existing local Study insights view remains available for reviewing common learning gaps.
+
+The current classroom is a shared demonstration. Use fictional profiles and sample work only. Real student accounts and private classroom access remain future work.
+
 ## 6. Build Roadmap
 
 ### Phase 1 — Lock the First Learning Scope
@@ -281,6 +292,24 @@ Below is the visual and functional layout of the six core screens in the first v
 * Verify the complete core loop (`Plan → Study → Check → Remember → Return → Improve`).
 
 * Refine UI spacing, microcopy, and visual consistency across all screens.
+
+### Phase 6 — Separate Classroom Workspaces
+
+* Build separate student and teacher pages with demo profile creation.
+* Let teachers create classrooms and publish written assignments and multiple-choice tests.
+* Let students submit work online, see scores and feedback, and share study summaries explicitly.
+* Save classroom records in the database and verify the teacher review and student submission flows.
+
+### Phase 7 — Real Classroom Accounts and Access
+
+* Connect real student and teacher accounts to their own classrooms.
+* Provide private classroom membership and appropriate access to student records.
+* Verify cross-device progress and classroom workflows before using real student data.
+
+### Phase 8 — Classroom Improvements
+
+* Add assignment revisions, additional question types, and richer feedback.
+* Add class-level trends and board-specific curriculum planning.
 
 ## 7. Future Vision (Post-Buildathon)
 

@@ -15,7 +15,7 @@ let lesson = lessonFor(state.profile);
 const memoryStore = new StudentMemoryStore(state);
 const progressSync = new ProgressSync(state, persistLocal, updateProgressStatus);
 const memorySync = new GeniffyMemorySync(memoryStore, saveState, updateMemoryStatus);
-let activeView = 'today';
+let activeView = new URLSearchParams(location.search).get('view') === 'insights' ? 'teacher' : 'today';
 let focusTimer = null;
 let secondsLeft = 15 * 60;
 let paused = false;
@@ -540,5 +540,6 @@ window.addEventListener('online', () => progressSync.retry());
 window.addEventListener('pagehide', () => {
   if (focusInProgress) saveFocusDraft();
 });
+if (activeView === 'teacher') setNav('teacher');
 if (state.profile) openProfileMemory();
 else render();

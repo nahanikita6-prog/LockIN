@@ -11,20 +11,24 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from geniffy_service import read_space, write_space
+from classroom import initialize_classrooms, router as classroom_router
 from progress_storage import ProgressConflict, initialize_storage, load_progress, save_progress
 
 
 @asynccontextmanager
 async def lifespan(app):
     initialize_storage()
+    initialize_classrooms()
     yield
 
 
 app = FastAPI(title="LockIN", lifespan=lifespan)
+app.include_router(classroom_router)
 ROOT = Path(__file__).resolve().parent
 ASSETS = {
     "app.js", "curriculum.js", "subjects.js", "demo-class.js", "memory-store.js",
     "memory-sync.js", "progress-sync.js", "styles.css", "favicon.svg",
+    "student.html", "teacher.html", "classroom.js", "classroom.css",
 }
 
 

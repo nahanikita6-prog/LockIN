@@ -30,6 +30,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 nav { display: flex; gap: 8px; }
 .nav-link, .profile-button { border: 0; background: transparent; cursor: pointer; }
 .nav-link { padding: 10px 16px; color: var(--muted); border-radius: 999px; font-weight: 600; }
+.page-link { text-decoration: none; display: inline-flex; align-items: center; }
 .nav-link.active, .nav-link:hover { color: var(--plum); background: #eee9fc; }
 .profile-button { width: 42px; height: 42px; border-radius: 50%; background: var(--white); box-shadow: 0 3px 14px #3d344910; font-size: 19px; }
 main { flex: 1; padding: 44px 0 56px; outline: none; }

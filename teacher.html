@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff9f0" />
+    <title>LockIN — Teacher workspace</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="classroom.css" />
+    <script type="module" src="classroom.js"></script>
+  </head>
+  <body data-role="teacher">
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/"><span class="brand-mark">L</span><span>LockIN</span></a>
+        <nav aria-label="Workspace navigation">
+          <a class="nav-link page-link" href="/">Study</a>
+          <a class="nav-link page-link" href="student.html">Classroom</a>
+          <a class="nav-link page-link active" href="teacher.html" aria-current="page">Teacher</a>
+        </nav>
+      </header>
+      <main id="classroom-app" tabindex="-1"><p class="muted">Loading workspace…</p></main>
+      <footer>LockIN classroom · Shared demo workspace</footer>
+    </div>
+  </body>
+</html>
