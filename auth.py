@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import os
 import re
 import secrets
 from datetime import timedelta
@@ -70,6 +71,15 @@ def cookie_name_for(role: str) -> str:
     return STUDENT_COOKIE if role == "student" else TEACHER_COOKIE
 
 
+def _secure_cookies_enabled() -> bool:
+    raw = os.environ.get("COOKIE_SECURE", "").strip().lower()
+    if raw in {"1", "true", "yes", "on"}:
+        return True
+    if raw in {"0", "false", "no", "off"}:
+        return False
+    return os.environ.get("VERCEL", "").strip() == "1"
+
+
 def create_session(db: Session, response: Response, account_id: str, role: str) -> str:
     token = secrets.token_urlsafe(32)
     session_row = AuthSession(
@@ -85,6 +95,7 @@ def create_session(db: Session, response: Response, account_id: str, role: str) 
         value=token,
         httponly=True,
         samesite="lax",
+        secure=_secure_cookies_enabled(),
         path="/",
         max_age=SESSION_DAYS * 86400,
     )
@@ -98,7 +109,13 @@ def revoke_session(request: Request, response: Response, db: Session, role: str)
         if row and row.role == role:
             db.delete(row)
             db.commit()
-    response.delete_cookie(key=cookie_name_for(role), path="/")
+    response.delete_cookie(
+        key=cookie_name_for(role),
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=_secure_cookies_enabled(),
+    )
 
 
 def _lookup_account(request: Request, db: Session, role: str):

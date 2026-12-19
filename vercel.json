@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "backend.py",
+      "use": "@vercel/python",
+      "config": {
+        "includeFiles": [
+          "*.html",
+          "*.js",
+          "*.css",
+          "*.svg"
+        ]
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "backend.py"
+    }
+  ]
+}
