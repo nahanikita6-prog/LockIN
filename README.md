@@ -1,5 +1,7 @@
 # LockIN
 
+**Live website:** [https://www.thelockin.in](https://www.thelockin.in)
+
 LockIN is a calm study planner that turns missed questions into future review, paired with separate student and teacher classroom accounts.
 
 ## Run locally
